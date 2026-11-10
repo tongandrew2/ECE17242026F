@@ -1,0 +1,147 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -------------------------
+// Authentication
+// -------------------------
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Application-specific field
+  role String @default("STUDENT")
+
+  // Scheduler relationships
+  courses     Course[]
+  enrollments Enrollment[]
+  bookings    Bookings[]
+  waitlist    Waitlist[]
+
+  // Better Auth relationships
+  sessions Session[]
+  accounts Account[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id         String @id @default(uuid()) @db.Uuid
+  accountId  String
+  providerId String
+  userId     String @db.Uuid
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// -------------------------
+// Office-hours scheduler
+// -------------------------
+
+model Course {
+  id          String @id @default(uuid()) @db.Uuid
+  code        String
+  name        String
+  professorId String @db.Uuid
+
+  professor   User         @relation(fields: [professorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  enrollments Enrollment[]
+  officeHours OfficeHour[]
+}
+
+model Enrollment {
+  studentId String @db.Uuid
+  courseId  String @db.Uuid
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([studentId, courseId])
+}
+
+model OfficeHour {
+  id       String   @id @default(uuid()) @db.Uuid
+  courseId String   @db.Uuid
+  start    DateTime @db.Timestamptz(6)
+  end      DateTime @db.Timestamptz(6)
+  capacity Int
+
+  course   Course     @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  bookings Bookings[]
+  waitlist Waitlist[]
+}
+
+model Bookings {
+  id           String @id @default(uuid()) @db.Uuid
+  studentID    String @db.Uuid
+  officeHourId String @db.Uuid
+
+  student    User       @relation(fields: [studentID], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  officeHour OfficeHour @relation(fields: [officeHourId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([studentID, officeHourId])
+}
+
+model Waitlist {
+  studentId    String   @db.Uuid
+  officeHourId String   @db.Uuid
+  bookedAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  student    User       @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  officeHour OfficeHour @relation(fields: [officeHourId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([studentId, officeHourId])
+}
