@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "./prisma";
 import { auth }  from "@/src/lib/auth";
+import { off } from "process";
 
 
 export async function enrollInCourse(courseId: string) {
@@ -51,6 +52,59 @@ export async function unenrollFromCourse(courseId: string) {
     });
   } catch (error) {
     return { error: "Error enrolling in course" };
+  }
+  revalidatePath("/");
+  return { error: null };
+}
+
+
+export async function bookOfficeHour(officeHourId: string) {
+
+   const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+   if(!session || session.user.role != "STUDENT") {
+      throw new Error("Unauthorized booking attempt.");
+   }
+   const studentId = session.user.id;
+
+  try {
+    await prisma.bookings.create({
+      data: {
+        officeHourId: officeHourId,
+        studentID: studentId
+      },
+    });
+  } 
+  catch (error) {
+    return { error: "Error booking office hour" };
+  }
+  revalidatePath("/");
+  return { error: null };
+}
+
+
+export async function unbookOfficeHour(bookingId: string) {
+
+   const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+   if(!session || session.user.role != "STUDENT") {
+      throw new Error("Unauthorized enrollment attempt.");
+   }
+   const studentId = session.user.id;
+
+  try {
+    await prisma.bookings.delete({
+      where: {
+         id: bookingId
+         }
+      });
+  } 
+
+
+  catch (error) {
+    return { error: "Error unbooking office hour" };
   }
   revalidatePath("/");
   return { error: null };

@@ -1,6 +1,6 @@
 "use client";
 import { useTransition } from "react";
-import { enrollInCourse } from "@/src/lib/actions";
+import { enrollInCourse } from "@/src/lib/studentactions";
 import { Button } from "@/components/ui/button";
 import { start } from "repl";
 

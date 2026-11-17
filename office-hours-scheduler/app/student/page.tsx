@@ -15,54 +15,59 @@ import {
 import { GraduationCap, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
 import EnrollButton from "@/components/ui/enrollButton";
-import { enrollInCourse } from "@/src/lib/actions";
 import UnenrollButton from "@/components/ui/unenrollButton";
-const upcomingBookings = [
-  {
-    course: "ECE1724",
-    professor: "Professor Smith",
-    date: "Wednesday, November 18",
-    time: "2:00 PM – 3:00 PM",
-  },
-];
+import UnbookButton from "@/components/ui/unbookButton";
+import BookButton from "@/components/ui/bookButton";
 
-async function getBookings(studentId: string)
-{
+//when grabbing office hour data, split it into 3 categories:
+//1. upcoming office hours
+  //retrieve the bookings that have a start time later than current time (avoid grabbing past bookings)
+
+//2. waitlisted office hours
+//3. unenrolled office hours
+//don't bother with office hours of courses the student isn't enrolled in. 
+async function getBookings(studentId: string) {
   try {
-    const bookings = await prisma.bookings.findMany({
-      where: {studentID: studentId},
-      include: {
-        officeHour : {
-          include: {
-            course: true
-          },
+    const query = await prisma.bookings.findMany({
+      where : {
+        studentID: studentId,
+        officeHour: {
+          start: {
+          gte: new Date(),
         },
+    },
       },
-      orderBy: { id: "asc"},
-    })
+      include: {
+        officeHour: {
+          include: {
+            course: true,
+          }
+        }
+      }
+    });
 
-    return { bookings, error: null };
-  } catch {
+    const bookings = query.map((booking) => ({
+      id: booking.id,
+      course: booking.officeHour.course,
+      start: booking.officeHour.start,
+      end: booking.officeHour.end
+    }));
+
+
+  return { bookings, error: null };
+  } 
+  catch {
     return { bookings: [], error: "Error loading bookings" };
   }
 }
 
-async function getCourses(studentId: string) 
+async function getEnrolledCourses(studentId: string) 
 {
   try {
     const enrollments = await prisma.enrollment.findMany({
       where: {studentId: studentId},
       include: {
         course: true
-      }
-    })
-    const unenrolledCourses = await prisma.course.findMany({
-      where: {
-        enrollments : {
-          none: {
-            studentId: studentId,
-          }
-        }
       }
     })
 
@@ -73,23 +78,67 @@ async function getCourses(studentId: string)
       professor: enrollment.course.professorId
     }));
 
-
-    return { courses, unenrolledCourses, error: null };
-  } catch {
-    return { courses: [], unenrolledCourses: [], error: "Error loading courses" };
+    return { courses, error: null };
+  } 
+  catch (error) {
+    console.error("Error loading enrolled courses:", error);
+    return { courses: [], error: error };
   }
 }
 
-//when grabbing office hour data, split it into 3 categories:
-//1. upcoming office hours
-//2. waitlisted office hours
-//3. unenrolled office hours
-//don't bother with office hours of courses the student isn't enrolled in. 
-/*async function getOfficeHours(studentId: string) {
+async function getUnenrolledCourses(studentId: string) 
+{
   try {
-    const bookings = 
+    const unenrolledCourses = await prisma.course.findMany({
+      where: {
+        enrollments : {
+          none: {
+            studentId: studentId,
+          }
+        }
+      }
+    });
+
+    return { unenrolledCourses, error: null };
+  } 
+  catch {
+    return { unenrolledCourses: [],  error: "Error loading unenrolled courses" };
   }
-}*/
+}
+
+
+
+async function getAvailableOfficeHours(studentId: string) {
+  try {
+    const availableOfficeHours = await prisma.officeHour.findMany({
+      where: {
+        course: {
+          enrollments: {
+            some: {
+              studentId: studentId
+            }
+          }
+        },
+        bookings : {
+          none: {
+            studentID: studentId
+          }
+        },
+        start: {
+          gte: new Date()
+        }
+      },
+      include : {
+        course: true
+      }
+    });
+
+  return { availableOfficeHours, error: null };
+  } 
+  catch {
+    return { availableOfficeHours: [], error: "Error loading office hours" };
+    } 
+  }
 
 
 export default async function StudentPage() {
@@ -111,16 +160,27 @@ export default async function StudentPage() {
   const bookingsObject = await getBookings(session.user.id);
   //implement proper error handling
   if(bookingsObject.error) {
-    console.log("gg go next");
+    console.log(bookingsObject.error);
   }
 
-  const coursesObject = await getCourses(session.user.id);
+  const coursesObject = await getEnrolledCourses(session.user.id);
   if(coursesObject.error) {
-    console.log("gg go next");
+    console.log(coursesObject.error);
   }
   const courses = coursesObject.courses;
-  const unenrolledCourses = coursesObject.unenrolledCourses;
 
+  const unenrolledCoursesObject = await getUnenrolledCourses(session.user.id);
+  
+
+  const unenrolledCourses = unenrolledCoursesObject.unenrolledCourses;
+
+  const upcomingBookingsObject = await getBookings(session.user.id);
+  const upcomingBookings = upcomingBookingsObject.bookings;
+
+  const availableOfficeHoursObject = await getAvailableOfficeHours(session.user.id);
+  const availableOfficeHours = availableOfficeHoursObject.availableOfficeHours;
+
+  console.log(upcomingBookings.length);
   return (
     <main className="min-h-screen bg-slate-50">
       {/* Header */}
@@ -216,25 +276,27 @@ export default async function StudentPage() {
               </CardContent>
             </Card>
           ) : (
-            upcomingBookings.map((booking, index) => (
-              <Card key={index}>
+            upcomingBookings.map((booking) => (
+              <Card key={booking.id}>
                 <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="font-semibold">{booking.course}</p>
+                    <p className="font-semibold">{booking.course.name}</p>
                     <p className="text-sm text-slate-500">
-                      {booking.professor}
+                      {/*booking.professor*/}placeholder in case i want to implement profesor
                     </p>
                   </div>
 
                   <div className="flex flex-col gap-1 text-sm text-slate-600">
                     <span className="flex items-center gap-2">
                       <CalendarDays className="h-4 w-4" />
-                      {booking.date}
+                      {booking.start.toLocaleDateString()}
                     </span>
                     <span className="flex items-center gap-2">
                       <Clock className="h-4 w-4" />
-                      {booking.time}
+                      {booking.start.toLocaleTimeString()}
                     </span>
+
+                    <UnbookButton bookingId={booking.id}/>
                   </div>
                 </CardContent>
               </Card>
@@ -242,6 +304,52 @@ export default async function StudentPage() {
           )}
         </section>
 
+        {/* Available bookings */}
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-slate-900">
+            Available Office Hours
+          </h2>
+
+          {availableOfficeHours.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center text-slate-500">
+                There are no available office hours to book.
+              </CardContent>
+            </Card>
+          ) : (
+            availableOfficeHours.map((officeHour) => (
+              <Card key={officeHour.id}>
+                <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-semibold">{officeHour.course.name}</p>
+                    <p className="text-sm text-slate-500">
+                      {/*booking.professor*/}placeholder in case i want to implement profesor
+                    </p>
+                  </div>
+
+
+
+                  <div className="flex flex-col gap-1 text-sm text-slate-600">
+                    <span className="flex items-center gap-2">
+                      <CalendarDays className="h-4 w-4" />
+                      {officeHour.start.toLocaleDateString()}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <Clock className="h-4 w-4" />
+                      {officeHour.start.toLocaleTimeString()}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      Capacity:
+                      {" " + officeHour.capacity}
+                    </span>
+
+                    <BookButton officeHourId={officeHour.id}/>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </section>
         <section>
           <h2 className="text-xl font-semibold text-slate-900">
             Course Catalogue

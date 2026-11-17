@@ -1,0 +1,114 @@
+"use client";
+import { useTransition } from "react";
+import { useState } from "react";
+import { createCourse, createOfficeHour } from "@/src/lib/professoractions";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogDescription, DialogTrigger, DialogHeader, DialogContent, DialogTitle, DialogFooter} from "@/components/ui/dialog";
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+type Props = {
+  courses: {
+    id: string;
+    code: string;
+    name: string;
+    professorId: string;
+  }[];
+};
+
+export default function CreateOfficeHourButton({courses} : Props) {
+
+  const [isPending, startTransition] = useTransition();
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+
+  function handleCreate(formData: FormData) {
+    setError(null);
+    startTransition(async () => {
+      const result = await createOfficeHour(formData); //change to createofficehour
+
+      if(!result.error) {
+        setOpen(false);
+      }
+      else {
+        setError(result.error);
+      }
+    });
+  }
+
+  return (
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger render={<Button onClick={() => setOpen(true)}>Create Office Hour</Button>}>
+                </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create Office Hour</DialogTitle>
+                  <DialogDescription>Add an office hour for a course you are teaching.</DialogDescription>
+                </DialogHeader>
+
+              <form action={handleCreate}>
+                {/* Course selection */}
+                <div className="space-y-2">
+                  <Label>Course</Label>
+                  <Select name="courseId" required>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a course">
+                        
+                       {( state ) => {
+                        if(!state) return "Select a course";
+                        const course = courses.find((c) => c.id === state);
+                        //extra ternary expression to avoid ts errors
+                        return course ? `${course.code} – ${course.name}` : "Select a course";
+                      }}
+
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {courses.map((course) => (
+                        <SelectItem key={course.id} value={course.id}>
+                          {course.code} – {course.name}
+
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+
+                  <Label htmlFor="startTime">Start Time</Label>
+                  <Input
+                    type="datetime-local"
+                    name="startTime"
+                    required
+                  />
+
+                  <Label htmlFor="endTime">End Time</Label>
+                  <Input
+                    type="datetime-local"
+                    name="endTime"
+                    required
+                  />
+                  <Label htmlFor="capacity">Capacity</Label>
+                  <Input
+                    id="capacity"
+                    name="capacity"
+                    type="number"
+                    required
+                  />
+                </div>
+              {error && <p className="space-y-4 mt-3 mb-3 py-2 test-sm text-center text-red-500 rounded-md border border-red-200 bg-red-50">{error}</p>}
+              
+              <DialogFooter>
+                <Button type="submit">Create Course</Button>
+                
+              </DialogFooter>
+              </form>
+              </DialogContent>
+              
+            </Dialog>
+  );
+}
