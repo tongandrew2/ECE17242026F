@@ -2,10 +2,8 @@
 import { headers } from "next/headers";
 import { auth } from "@/src/lib/auth";
 import { redirect } from "next/navigation";
-import type { Bookings } from "@/src/generated/prisma/client";
 import { prisma } from "@/src/lib/prisma";
-
-
+import { Button } from "@/components/ui/button";
 export const instant = false;
 import {
   Card,
@@ -14,16 +12,11 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { GraduationCap, BookOpen, CalendarDays, Clock } from "lucide-react";
+import { GraduationCap, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
-
-// Temporary placeholder data
-const courses = [
-  { code: "ECE1724", name: "Cloud Computing" },
-  { code: "ECE1779", name: "Cloud Computing" },
-  { code: "CSC108", name: "Introduction to Programming" },
-];
-
+import EnrollButton from "@/components/ui/enrollButton";
+import { enrollInCourse } from "@/src/lib/actions";
+import UnenrollButton from "@/components/ui/unenrollButton";
 const upcomingBookings = [
   {
     course: "ECE1724",
@@ -33,22 +26,70 @@ const upcomingBookings = [
   },
 ];
 
-async function getBookings(studentId: string): Promise<{
-  bookings: Bookings[];
-  error: string | null;
-}>
+async function getBookings(studentId: string)
 {
   try {
     const bookings = await prisma.bookings.findMany({
       where: {studentID: studentId},
+      include: {
+        officeHour : {
+          include: {
+            course: true
+          },
+        },
+      },
       orderBy: { id: "asc"},
     })
+
     return { bookings, error: null };
   } catch {
     return { bookings: [], error: "Error loading bookings" };
   }
 }
 
+async function getCourses(studentId: string) 
+{
+  try {
+    const enrollments = await prisma.enrollment.findMany({
+      where: {studentId: studentId},
+      include: {
+        course: true
+      }
+    })
+    const unenrolledCourses = await prisma.course.findMany({
+      where: {
+        enrollments : {
+          none: {
+            studentId: studentId,
+          }
+        }
+      }
+    })
+
+    const courses = enrollments.map( (enrollment) => ({
+      id: enrollment.course.id,
+      name: enrollment.course.name,
+      code: enrollment.course.code,
+      professor: enrollment.course.professorId
+    }));
+
+
+    return { courses, unenrolledCourses, error: null };
+  } catch {
+    return { courses: [], unenrolledCourses: [], error: "Error loading courses" };
+  }
+}
+
+//when grabbing office hour data, split it into 3 categories:
+//1. upcoming office hours
+//2. waitlisted office hours
+//3. unenrolled office hours
+//don't bother with office hours of courses the student isn't enrolled in. 
+/*async function getOfficeHours(studentId: string) {
+  try {
+    const bookings = 
+  }
+}*/
 
 
 export default async function StudentPage() {
@@ -67,9 +108,19 @@ export default async function StudentPage() {
     redirect("/login");
   }
 
-  const {bookings, error} = await getBookings(session.user.id);
-  console.log("Bookings:", bookings);
-  console.log("Error:", error);
+  const bookingsObject = await getBookings(session.user.id);
+  //implement proper error handling
+  if(bookingsObject.error) {
+    console.log("gg go next");
+  }
+
+  const coursesObject = await getCourses(session.user.id);
+  if(coursesObject.error) {
+    console.log("gg go next");
+  }
+  const courses = coursesObject.courses;
+  const unenrolledCourses = coursesObject.unenrolledCourses;
+
   return (
     <main className="min-h-screen bg-slate-50">
       {/* Header */}
@@ -145,9 +196,7 @@ export default async function StudentPage() {
                   <CardDescription>{course.name}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-indigo-700">
-                    View office hours →
-                  </p>
+                  <UnenrollButton courseId={course.id}/>
                 </CardContent>
               </Card>
             ))}
@@ -191,6 +240,25 @@ export default async function StudentPage() {
               </Card>
             ))
           )}
+        </section>
+
+        <section>
+          <h2 className="text-xl font-semibold text-slate-900">
+            Course Catalogue
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {unenrolledCourses.map((course) => (
+              <Card key={course.code}>
+                <CardHeader>
+                  <CardTitle>{course.code}</CardTitle>
+                  <CardDescription>{course.name}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <EnrollButton courseId={course.id}/>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </section>
       </div>
     </main>
