@@ -47,32 +47,33 @@ export async function createCourse(formData: FormData) {
   return { error: null };
 }
 
-/*
-export async function unenrollFromCourse(courseId: string) {
+
+export async function deleteCourse(courseId: string) {
 
    const session = await auth.api.getSession({
       headers: await headers(),
     });
-   if(!session || session.user.role != "STUDENT") {
-      throw new Error("Unauthorized unenrollment attempt.");
+
+    
+    //maybe throw in anoteher authenticationt to confirmt the professor logged in owns the course?
+   if(!session || session.user.role != "PROFESSOR") {
+      throw new Error("Unauthorized delete attempt.");
    }
-   const studentId = session.user.id;
+   const professorId = session.user.id;
 
   try {
-    await prisma.enrollment.delete({
+    await prisma.course.delete({
       where: {
-        studentId_courseId: {
-          studentId: studentId,
-          courseId: courseId
-        }
+        id: courseId
       },
     });
+    
   } catch (error) {
-    return { error: "Error enrolling in course" };
+    return { error: "Error deleting course" };
   }
   revalidatePath("/");
   return { error: null };
-}*/
+}
 
 
 export async function createOfficeHour(formData: FormData) {
@@ -96,16 +97,32 @@ export async function createOfficeHour(formData: FormData) {
     capacity: typeof capacity,
   });
    //type validation for prisma
-  if (typeof courseId !== "string" || typeof start !== "string" || typeof end !== "string" || typeof capacity !== "string") {
-    throw new Error("Invalid form data");
+
+if (typeof courseId !== "string" || !courseId) {
+    return {error: "Please select a course."}
+  }
+  if (typeof start !== "string" || typeof end !== "string" || typeof capacity !== "string") {
+    return {Error: "Invalid form data"};
   }
 
+  const startDate = new Date(start);
+  const now = new Date();
+
+
+  if(startDate.getTime() < now.getTime()) {
+    return {error: "Start time must be later than current time."}
+  }
+  const endDate = new Date(end);
+  if(startDate.getTime() > endDate.getTime()) {
+    return {error: "Start time must be earlier than end time."}
+  }
+  
   try {
     await prisma.officeHour.create({
       data: {
         courseId: courseId,
-        start: new Date(start),
-        end: new Date(end),
+        start: startDate,
+        end: endDate,
         capacity: Number(capacity)
       },
     });

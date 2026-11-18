@@ -99,6 +99,8 @@ model Course {
   professor   User         @relation(fields: [professorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   enrollments Enrollment[]
   officeHours OfficeHour[]
+
+  @@unique([professorId, code])
 }
 
 model Enrollment {
@@ -106,7 +108,7 @@ model Enrollment {
   courseId  String @db.Uuid
 
   student User   @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  course  Course @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([studentId, courseId])
 }
@@ -118,7 +120,7 @@ model OfficeHour {
   end      DateTime @db.Timestamptz(6)
   capacity Int
 
-  course   Course     @relation(fields: [courseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  course   Course     @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   bookings Bookings[]
   waitlist Waitlist[]
 }
@@ -129,9 +131,10 @@ model Bookings {
   officeHourId String @db.Uuid
 
   student    User       @relation(fields: [studentID], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  officeHour OfficeHour @relation(fields: [officeHourId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  officeHour OfficeHour @relation(fields: [officeHourId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([studentID, officeHourId])
+  
 }
 
 model Waitlist {
@@ -140,7 +143,7 @@ model Waitlist {
   bookedAt     DateTime @default(now()) @db.Timestamptz(6)
 
   student    User       @relation(fields: [studentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  officeHour OfficeHour @relation(fields: [officeHourId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  officeHour OfficeHour @relation(fields: [officeHourId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([studentId, officeHourId])
 }

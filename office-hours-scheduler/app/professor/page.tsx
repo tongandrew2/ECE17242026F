@@ -9,10 +9,8 @@ export const instant = false;
 import { Card, CardContent, CardHeader, CardTitle, CardDescription} from "@/components/ui/card";
 import { BriefcaseBusiness, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
-import EnrollButton from "@/components/ui/enrollButton";
-import UnenrollButton from "@/components/ui/unenrollButton";
+import DeleteCourseButton from "@/components/ui/deleteCourseButton";
 import UnbookButton from "@/components/ui/unbookButton";
-import BookButton from "@/components/ui/bookButton";
 import CreateCourseButton from "@/components/ui/createCourseButton";
 import CreateOfficeHourButton from "@/components/ui/createOfficeHourButton";
 
@@ -145,7 +143,7 @@ export default async function ProfessorPage() {
                   <CardDescription>{course.name}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <UnenrollButton courseId={course.id}/>
+                  <DeleteCourseButton courseId={course.id} courseName={course.name} courseCode={course.code}/>
                 </CardContent>
               </Card>
             ))}

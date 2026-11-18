@@ -24,6 +24,7 @@ export default function CreateOfficeHourButton({courses} : Props) {
   const [error, setError] = useState<string | null>(null);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
+  const [capacity, setCapacity] = useState("");
 
   function handleCreate(formData: FormData) {
     setError(null);
@@ -43,7 +44,7 @@ export default function CreateOfficeHourButton({courses} : Props) {
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger render={<Button onClick={() => setOpen(true)}>Create Office Hour</Button>}>
                 </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="sm:max-w-[500px] space-y-3 w-full">
                 <DialogHeader>
                   <DialogTitle>Create Office Hour</DialogTitle>
                   <DialogDescription>Add an office hour for a course you are teaching.</DialogDescription>
@@ -51,9 +52,10 @@ export default function CreateOfficeHourButton({courses} : Props) {
 
               <form action={handleCreate}>
                 {/* Course selection */}
-                <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-4">
                   <Label>Course</Label>
-                  <Select name="courseId" required>
+
+                  <Select name="courseId">
                     <SelectTrigger>
                       <SelectValue placeholder="Select a course">
                         
@@ -61,7 +63,7 @@ export default function CreateOfficeHourButton({courses} : Props) {
                         if(!state) return "Select a course";
                         const course = courses.find((c) => c.id === state);
                         //extra ternary expression to avoid ts errors
-                        return course ? `${course.code} – ${course.name}` : "Select a course";
+                        return course ? `${course.code}` : "Select a course";
                       }}
 
                       </SelectValue>
@@ -75,14 +77,15 @@ export default function CreateOfficeHourButton({courses} : Props) {
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
 
-                <div className="grid grid-cols-2 gap-4">
+
 
                   <Label htmlFor="startTime">Start Time</Label>
                   <Input
                     type="datetime-local"
                     name="startTime"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
                     required
                   />
 
@@ -90,6 +93,8 @@ export default function CreateOfficeHourButton({courses} : Props) {
                   <Input
                     type="datetime-local"
                     name="endTime"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
                     required
                   />
                   <Label htmlFor="capacity">Capacity</Label>
@@ -97,13 +102,15 @@ export default function CreateOfficeHourButton({courses} : Props) {
                     id="capacity"
                     name="capacity"
                     type="number"
+                    value={capacity}
+                    onChange={(e) => setCapacity(e.target.value)}
                     required
                   />
                 </div>
               {error && <p className="space-y-4 mt-3 mb-3 py-2 test-sm text-center text-red-500 rounded-md border border-red-200 bg-red-50">{error}</p>}
               
-              <DialogFooter>
-                <Button type="submit">Create Course</Button>
+              <DialogFooter className="mt-4">
+                <Button type="submit">Create Office Hour</Button>
                 
               </DialogFooter>
               </form>
