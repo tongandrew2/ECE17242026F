@@ -79,7 +79,7 @@ export async function bookOfficeHour(officeHourId: string) {
   catch (error) {
     return { error: "Error booking office hour" };
   }
-  revalidatePath("/");
+  revalidatePath("/student");
   return { error: null };
 }
 

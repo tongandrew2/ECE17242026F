@@ -116,6 +116,10 @@ if (typeof courseId !== "string" || !courseId) {
   if(startDate.getTime() > endDate.getTime()) {
     return {error: "Start time must be earlier than end time."}
   }
+
+  if(Number(capacity) < 1) {
+    return {error : "Capacity must be at least 1."}
+  }
   
   try {
     await prisma.officeHour.create({

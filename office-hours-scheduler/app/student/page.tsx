@@ -18,6 +18,8 @@ import EnrollButton from "@/components/ui/enrollButton";
 import UnenrollButton from "@/components/ui/unenrollButton";
 import UnbookButton from "@/components/ui/unbookButton";
 import BookButton from "@/components/ui/bookButton";
+import OfficeHourCardStudent from "@/components/ui/customcards/officeHourCardStudent";
+import BookingCardStudent from "@/components/ui/customcards/bookingCardStudent";
 
 //when grabbing office hour data, split it into 3 categories:
 //1. upcoming office hours
@@ -28,7 +30,7 @@ import BookButton from "@/components/ui/bookButton";
 //don't bother with office hours of courses the student isn't enrolled in. 
 async function getBookings(studentId: string) {
   try {
-    const query = await prisma.bookings.findMany({
+    const bookings = await prisma.bookings.findMany({
       where : {
         studentID: studentId,
         officeHour: {
@@ -41,17 +43,15 @@ async function getBookings(studentId: string) {
         officeHour: {
           include: {
             course: true,
+              _count: {
+                select : {
+                  bookings: true
+                }
+              }
           }
         }
       }
     });
-
-    const bookings = query.map((booking) => ({
-      id: booking.id,
-      course: booking.officeHour.course,
-      start: booking.officeHour.start,
-      end: booking.officeHour.end
-    }));
 
 
   return { bookings, error: null };
@@ -128,8 +128,13 @@ async function getAvailableOfficeHours(studentId: string) {
           gte: new Date()
         }
       },
-      include : {
-        course: true
+      include: {
+         course: true,
+          _count: {
+            select : {
+              bookings: true
+            }
+          }
       }
     });
 
@@ -277,29 +282,7 @@ export default async function StudentPage() {
             </Card>
           ) : (
             upcomingBookings.map((booking) => (
-              <Card key={booking.id}>
-                <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-semibold">{booking.course.name}</p>
-                    <p className="text-sm text-slate-500">
-                      {/*booking.professor*/}placeholder in case i want to implement profesor
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col gap-1 text-sm text-slate-600">
-                    <span className="flex items-center gap-2">
-                      <CalendarDays className="h-4 w-4" />
-                      {booking.start.toLocaleDateString()}
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <Clock className="h-4 w-4" />
-                      {booking.start.toLocaleTimeString()}
-                    </span>
-
-                    <UnbookButton bookingId={booking.id}/>
-                  </div>
-                </CardContent>
-              </Card>
+                <BookingCardStudent key={booking.id} bookingId={booking.id} courseName={booking.officeHour.course.name} courseCode={booking.officeHour.course.code} start={booking.officeHour.start} end={booking.officeHour.end} capacity={booking.officeHour.capacity} booked={booking.officeHour._count.bookings}/>
             ))
           )}
         </section>
@@ -318,35 +301,7 @@ export default async function StudentPage() {
             </Card>
           ) : (
             availableOfficeHours.map((officeHour) => (
-              <Card key={officeHour.id}>
-                <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-semibold">{officeHour.course.name}</p>
-                    <p className="text-sm text-slate-500">
-                      {/*booking.professor*/}placeholder in case i want to implement profesor
-                    </p>
-                  </div>
-
-
-
-                  <div className="flex flex-col gap-1 text-sm text-slate-600">
-                    <span className="flex items-center gap-2">
-                      <CalendarDays className="h-4 w-4" />
-                      {officeHour.start.toLocaleDateString()}
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <Clock className="h-4 w-4" />
-                      {officeHour.start.toLocaleTimeString()}
-                    </span>
-                    <span className="flex items-center gap-2">
-                      Capacity:
-                      {" " + officeHour.capacity}
-                    </span>
-
-                    <BookButton officeHourId={officeHour.id}/>
-                  </div>
-                </CardContent>
-              </Card>
+                <OfficeHourCardStudent key={officeHour.id} officeHourId={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings}/>
             ))
           )}
         </section>

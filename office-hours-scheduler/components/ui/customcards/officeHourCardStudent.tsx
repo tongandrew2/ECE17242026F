@@ -2,9 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter} 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Users } from "lucide-react";
-
+import BookButton from "../bookButton";
 type Props = {
-  id: string
+  officeHourId: string
   courseName: string;
   courseCode: string;
   start: Date;
@@ -13,7 +13,7 @@ type Props = {
   booked: number;
 };
 
-export default function OfficeHourCard({id, courseName, courseCode, start, end, capacity, booked}: Props) {
+export default function OfficeHourCardStudent({officeHourId, courseName, courseCode, start, end, capacity, booked}: Props) {
   const remaining = capacity - booked;
 
   return (
@@ -21,8 +21,8 @@ export default function OfficeHourCard({id, courseName, courseCode, start, end, 
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle>{courseName}</CardTitle>
-            <CardDescription>{courseCode}</CardDescription>
+            <CardTitle>{courseCode}</CardTitle>
+            <CardDescription>{courseName}</CardDescription>
           </div>
 
           <Badge variant={remaining > 0 ? "default" : "destructive"}>
@@ -81,8 +81,7 @@ export default function OfficeHourCard({id, courseName, courseCode, start, end, 
         </div>
 
         <div className="ml-auto flex flex-row items-end gap-3">
-        <Button variant="outline" className="p-3">Edit</Button>
-        <Button variant="destructive" className="p-3">Delete Office Hour</Button>
+        <BookButton officeHourId={officeHourId}/>
         </div>
       </CardContent>
     </Card>

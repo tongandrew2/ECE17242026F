@@ -9,11 +9,10 @@ export const instant = false;
 import { Card, CardContent, CardHeader, CardTitle, CardDescription} from "@/components/ui/card";
 import { BriefcaseBusiness, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
-import DeleteCourseButton from "@/components/ui/deleteCourseButton";
-import UnbookButton from "@/components/ui/unbookButton";
-import CreateCourseButton from "@/components/ui/createCourseButton";
-import CreateOfficeHourButton from "@/components/ui/createOfficeHourButton";
-import OfficeHourCard from "@/components/ui/customcards/officeHourCard";
+import DeleteCourseButton from "@/components/ui/customButtons/deleteCourseButton";
+import CreateCourseButton from "@/components/ui/customButtons/createCourseButton";
+import CreateOfficeHourButton from "@/components/ui/customButtons/createOfficeHourButton";
+import OfficeHourCardProfessor from "@/components/ui/customcards/officeHourCardProfessor";
 
 async function getCourses(professorId: string) 
 {
@@ -173,7 +172,7 @@ export default async function ProfessorPage() {
             </Card>
           ) : (
             officeHours.map((officeHour) => (
-              <OfficeHourCard id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings}/>
+              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings}/>
             ))
           )}
         </section>
