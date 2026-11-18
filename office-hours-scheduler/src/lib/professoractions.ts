@@ -71,7 +71,7 @@ export async function deleteCourse(courseId: string) {
   } catch (error) {
     return { error: "Error deleting course" };
   }
-  revalidatePath("/");
+  revalidatePath("/professor");
   return { error: null };
 }
 
@@ -138,28 +138,28 @@ if (typeof courseId !== "string" || !courseId) {
   revalidatePath("/professor");
   return { error: null };
 }
-export async function unbookOfficeHour(bookingId: string) {
+export async function deleteOfficeHour(officeHourId: string) {
 
    const session = await auth.api.getSession({
       headers: await headers(),
     });
-   if(!session || session.user.role != "STUDENT") {
-      throw new Error("Unauthorized enrollment attempt.");
+   if(!session || session.user.role != "PROFESSOR") {
+      throw new Error("Unauthorized deletion attempt.");
    }
    const studentId = session.user.id;
 
   try {
-    await prisma.bookings.delete({
+    await prisma.officeHour.delete({
       where: {
-         id: bookingId
+         id: officeHourId
          }
       });
   } 
 
 
   catch (error) {
-    return { error: "Error unbooking office hour" };
+    return { error: "Error deleting office hour" };
   }
-  revalidatePath("/");
+  revalidatePath("/professor");
   return { error: null };
 }

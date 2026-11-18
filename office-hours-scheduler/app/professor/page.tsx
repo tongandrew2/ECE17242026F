@@ -13,6 +13,7 @@ import DeleteCourseButton from "@/components/ui/deleteCourseButton";
 import UnbookButton from "@/components/ui/unbookButton";
 import CreateCourseButton from "@/components/ui/createCourseButton";
 import CreateOfficeHourButton from "@/components/ui/createOfficeHourButton";
+import OfficeHourCard from "@/components/ui/customcards/officeHourCard";
 
 async function getCourses(professorId: string) 
 {
@@ -44,6 +45,11 @@ async function getOfficeHours(professorId: string) {
       },
       include : {
         course: true,
+        _count: {
+          select : {
+            bookings: true
+          },
+        },
         bookings: {
           include: {
             student: true
@@ -167,29 +173,7 @@ export default async function ProfessorPage() {
             </Card>
           ) : (
             officeHours.map((officeHour) => (
-              <Card key={officeHour.id}>
-                <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-semibold">{officeHour.course.name}</p>
-                    <p className="text-sm text-slate-500">
-                      {/*booking.professor*/}placeholder in case i want to implement profesor
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col gap-1 text-sm text-slate-600">
-                    <span className="flex items-center gap-2">
-                      <CalendarDays className="h-4 w-4" />
-                      {officeHour.start.toLocaleDateString()}
-                    </span>
-                    <span className="flex items-center gap-2">
-                      <Clock className="h-4 w-4" />
-                      {officeHour.start.toLocaleTimeString()}
-                    </span>
-
-                    <UnbookButton bookingId={officeHour.id}/>
-                  </div>
-                </CardContent>
-              </Card>
+              <OfficeHourCard id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings}/>
             ))
           )}
         </section>
