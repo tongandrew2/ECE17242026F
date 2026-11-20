@@ -14,7 +14,7 @@ Piazza is a currently used asynchronous Q&A platform that solves these logistica
 # Objectives and Functionality
 The team is building an office hours scheduler. Professors post office hour timeslots for their courses, with a specified student capacity. If a student is enrolled in a course, they will see the available office hour timeslots for their courses. If the office hour is full, a waitlist will be used for students willing to attend. When a slot frees up, the student at the front of the waitlist will be inserted into the free slot. 
 The required application implements functions beyond basic CRUD. The UI will be user-specific: Students should be able to see all available office hour timeslots for their courses, and can join/leave a timeslot as desired provided the timeslot is not full. Professors should be able to create office hour timeslots for courses they are instructing. The office hour interface will update in real time via state management, so an outdated state of a booking does not provide misinformation to the users. All relevant information and relationships will be stored using PostgreSQL. The figure below demonstrates the database design.
-![](https://i.ibb.co/jPMp23Bw/ECE1724.png)
+![](https://i.ibb.co/HTGgQrFD/ece1724-2.png)
 
 ## Application Architecture and Core Features
 The application architecture consists of the frontend, the routing and application logic and the database. Typescript will be used to implement all components of the project.

@@ -11,9 +11,10 @@ type Props = {
   end: Date;
   capacity: number;
   booked: number;
+  //onBooked: () => void;
 };
 
-export default function OfficeHourCardStudent({officeHourId, courseName, courseCode, start, end, capacity, booked}: Props) {
+export default function OfficeHourCardStudent({officeHourId, courseName, courseCode, start, end, capacity, booked/*, onBooked*/}: Props) {
   const remaining = capacity - booked;
 
   return (
@@ -43,14 +44,16 @@ export default function OfficeHourCardStudent({officeHourId, courseName, courseC
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-muted-foreground" />
               <span>
-                {start.toLocaleTimeString([], {
+                {start.toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZone: "America/Toronto",
                 })}
                 {" – "}
-                {end.toLocaleTimeString([], {
+                {end.toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZone: "America/Toronto",
                 })}
               </span>
             </div>
@@ -81,7 +84,7 @@ export default function OfficeHourCardStudent({officeHourId, courseName, courseC
         </div>
 
         <div className="ml-auto flex flex-row items-end gap-3">
-        <BookButton officeHourId={officeHourId}/>
+        <BookButton officeHourId={officeHourId} booked={booked} capacity={capacity} /*onBooked={onBooked}*//>
         </div>
       </CardContent>
     </Card>

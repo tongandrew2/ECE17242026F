@@ -5,21 +5,14 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/src/lib/prisma";
 import { Button } from "@/components/ui/button";
 export const instant = false;
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription} from "@/components/ui/card";
 import { GraduationCap, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
 import EnrollButton from "@/components/ui/enrollButton";
 import UnenrollButton from "@/components/ui/unenrollButton";
-import UnbookButton from "@/components/ui/unbookButton";
-import BookButton from "@/components/ui/bookButton";
 import OfficeHourCardStudent from "@/components/ui/customcards/officeHourCardStudent";
 import BookingCardStudent from "@/components/ui/customcards/bookingCardStudent";
+import AvailableOfficeHours from "@/components/ui/availableOfficeHours";
 
 //when grabbing office hour data, split it into 3 categories:
 //1. upcoming office hours
@@ -144,6 +137,11 @@ async function getAvailableOfficeHours(studentId: string) {
     return { availableOfficeHours: [], error: "Error loading office hours" };
     } 
   }
+
+export type AvailableOfficeHoursData =
+  NonNullable<
+    Awaited<ReturnType<typeof getAvailableOfficeHours>>["availableOfficeHours"]
+  >;
 
 
 export default async function StudentPage() {
@@ -288,23 +286,34 @@ export default async function StudentPage() {
         </section>
 
         {/* Available bookings */}
+        {/*use this component for sse imlementation
+        <AvailableOfficeHours initialOfficeHours={availableOfficeHours}/>*/}
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Available Office Hours
-          </h2>
-
-          {availableOfficeHours.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-slate-500">
-                There are no available office hours to book.
-              </CardContent>
-            </Card>
-          ) : (
-            availableOfficeHours.map((officeHour) => (
-                <OfficeHourCardStudent key={officeHour.id} officeHourId={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings}/>
-            ))
-          )}
-        </section>
+            <h2 className="text-xl font-semibold text-slate-900">
+              Available Office Hours
+            </h2>
+        
+            {availableOfficeHours.length === 0 ? (
+              <Card>
+                 <CardContent className="py-8 text-center text-slate-500">
+                  There are no available office hours to book.
+                </CardContent>
+              </Card>
+            ) : (
+          availableOfficeHours.map((officeHour) => (
+          <OfficeHourCardStudent
+            key={officeHour.id}
+            officeHourId={officeHour.id}
+            courseName={officeHour.course.name}
+            courseCode={officeHour.course.code}
+            start={officeHour.start}
+            end={officeHour.end}
+            capacity={officeHour.capacity}
+            booked={officeHour._count.bookings}
+          />
+        ))
+            )}
+          </section>
         <section>
           <h2 className="text-xl font-semibold text-slate-900">
             Course Catalogue

@@ -41,14 +41,16 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-muted-foreground" />
               <span>
-                {start.toLocaleTimeString([], {
+                {start.toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZone: "America/Toronto",
                 })}
                 {" – "}
-                {end.toLocaleTimeString([], {
+                {end.toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZone: "America/Toronto",
                 })}
               </span>
             </div>
@@ -79,7 +81,6 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
         </div>
 
         <div className="ml-auto flex flex-row items-end gap-3">
-        <Button variant="outline" className="p-3">Edit</Button>
         <DeleteOfficeHourButton officeHourId={id} courseCode={courseCode} startTime={start}/>
         </div>
       </CardContent>
