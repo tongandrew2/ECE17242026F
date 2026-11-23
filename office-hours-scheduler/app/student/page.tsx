@@ -332,6 +332,7 @@ export default async function StudentPage() {
             ))}
           </div>
         </section>
+        
       </div>
     </main>
   );

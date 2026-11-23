@@ -86,7 +86,7 @@ export async function deleteCourse(courseId: string) {
     if(!course) {
       return {error: "Course not found."}
     }
-    
+
     const fileKeys = course.officeHours.flatMap((officeHour) => officeHour.bookings.flatMap((booking) => booking.attachments.map(attachment => attachment.fileKey)));
 
 
@@ -272,7 +272,7 @@ export async function getDownloadUrl(attachmentId: string, fileKey: string, file
   }
 }
 
-async function deleteR2Objects(fileKeys: string[]) {
+export async function deleteR2Objects(fileKeys: string[]) {
   if (fileKeys.length === 0) return;
 
   await r2.send(

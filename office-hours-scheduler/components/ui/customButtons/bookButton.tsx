@@ -1,6 +1,7 @@
 "use client";
 import { useTransition, useRef, useState } from "react";
 import { bookOfficeHour, createUploadUrl, uploadFile } from "@/src/lib/studentactions";
+import { deleteR2Objects } from "@/src/lib/professoractions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";;
 import { Upload, File } from "lucide-react";
@@ -31,6 +32,7 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
 
         if(uploadResult.key == null || uploadResult.error) {
           setError(uploadResult.error);
+          await deleteR2Objects(attachments.map((attachment) => attachment.fileKey));
           return;
         }
 

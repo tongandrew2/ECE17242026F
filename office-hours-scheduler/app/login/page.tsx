@@ -32,7 +32,10 @@ export default function SignupPage() {
   if(session && session.user.role == "STUDENT") {
     redirect("/student");
    }
-
+  
+  else if(session && session.user.role == "PROFESSOR") {
+    redirect("/professor");
+  }
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
