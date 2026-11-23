@@ -68,7 +68,7 @@ export default function CreateOfficeHourButton({courses} : Props) {
 
                       </SelectValue>
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="w-max">
                       {courses.map((course) => (
                         <SelectItem key={course.id} value={course.id}>
                           {course.code} – {course.name}

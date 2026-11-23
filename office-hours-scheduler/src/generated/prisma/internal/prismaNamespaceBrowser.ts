@@ -59,7 +59,8 @@ export const ModelName = {
   Enrollment: 'Enrollment',
   OfficeHour: 'OfficeHour',
   Bookings: 'Bookings',
-  Waitlist: 'Waitlist'
+  Waitlist: 'Waitlist',
+  BookingAttachment: 'BookingAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -182,6 +183,19 @@ export const WaitlistScalarFieldEnum = {
 } as const
 
 export type WaitlistScalarFieldEnum = (typeof WaitlistScalarFieldEnum)[keyof typeof WaitlistScalarFieldEnum]
+
+
+export const BookingAttachmentScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  fileName: 'fileName',
+  fileKey: 'fileKey',
+  contentType: 'contentType',
+  size: 'size',
+  uploadedAt: 'uploadedAt'
+} as const
+
+export type BookingAttachmentScalarFieldEnum = (typeof BookingAttachmentScalarFieldEnum)[keyof typeof BookingAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {

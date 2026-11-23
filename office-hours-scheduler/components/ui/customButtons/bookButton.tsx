@@ -1,0 +1,125 @@
+"use client";
+import { useTransition, useRef, useState } from "react";
+import { bookOfficeHour, createUploadUrl, uploadFile } from "@/src/lib/studentactions";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";;
+import { Upload, File } from "lucide-react";
+
+type AttachmentInput = {
+  fileName: string;
+  fileKey: string;
+  contentType: string;
+  size: number;
+};
+
+export default function BookButton({ officeHourId, booked, capacity/*, onBooked */ }: { officeHourId: string, capacity: number, booked: number/*, onBooked: () => void; */ }) {
+  const [open, setOpen] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const fileInputReference = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function handleBook() {
+
+    startTransition(async () => {
+
+      
+      const attachments: AttachmentInput[] = [];
+
+      for (const file of files) {
+        const uploadResult = await uploadFile(file);
+
+        if(uploadResult.key == null || uploadResult.error) {
+          setError(uploadResult.error);
+          return;
+        }
+
+        attachments.push({
+          fileName: file.name,
+          fileKey: uploadResult.key,
+          contentType: file.type,
+          size: file.size,
+        });
+        
+        console.log("uploaded:", uploadResult.key);
+      }
+
+      const result = await bookOfficeHour(officeHourId, attachments);
+
+      /*
+      if(!result.error) {
+        onBooked();
+      }*/
+    });
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const selectedFiles = Array.from(e.target.files ?? []);
+    setFiles(selectedFiles);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        render={
+          <Button variant="default">
+            Book
+          </Button>
+        }>
+      </DialogTrigger>
+
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Booking Confirmation</DialogTitle>
+
+          <DialogDescription>
+            Book the office hour for (add the course name to function arguments)?
+          </DialogDescription>
+
+        </DialogHeader>
+
+
+        Upload files below for reference during the office hour.
+        <input type="file" multiple ref={fileInputReference} onChange={handleFileChange} className="hidden"/>
+        
+        <Button onClick={() => fileInputReference.current?.click()}>
+          <Upload /> Upload files
+        </Button>
+
+        <div className="rounded-lg space-y-2 border divide-y">
+        {//this doesn't guarantee that file names are unique. could be out of scope to fix
+        files.map((file) =>
+          <div key={file.name} className="flex items-center gap-3 p-3">
+            <File/>
+            <span className="truncate text-sm">{file.name}</span>
+          </div>
+        )}
+        </div>
+
+        {error && (
+          <p className="text-sm text-red-500">
+            {error}
+          </p>
+        )}
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => {setOpen(false)}}
+            disabled={isPending}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="default"
+            onClick={handleBook}
+            disabled={isPending}
+          >
+            {isPending ? "Booking..." : "Book"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

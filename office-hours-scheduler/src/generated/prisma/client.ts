@@ -86,3 +86,8 @@ export type Bookings = Prisma.BookingsModel
  * 
  */
 export type Waitlist = Prisma.WaitlistModel
+/**
+ * Model BookingAttachment
+ * 
+ */
+export type BookingAttachment = Prisma.BookingAttachmentModel

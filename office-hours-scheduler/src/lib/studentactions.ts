@@ -8,6 +8,25 @@ import { off } from "process";
 import { broadcast } from "@/src/lib/event-emitter";
 import type { OfficeHourEvent } from "./event-emitter";
 import { teeStream } from "next/dist/server/app-render/stream-ops";
+import { ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { r2 } from "@/src/lib/r2";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { randomUUID } from "crypto";
+
+type UploadUrlResult = {
+  url: string | null;
+  key: string | null;
+  error: string | null;
+};
+
+type AttachmentInput = {
+  fileName: string;
+  fileKey: string;
+  contentType: string;
+  size: number;
+};
 
 export async function enrollInCourse(courseId: string) {
 
@@ -61,7 +80,7 @@ export async function unenrollFromCourse(courseId: string) {
 }
 
 
-export async function bookOfficeHour(officeHourId: string) {
+export async function bookOfficeHour(officeHourId: string, attachments: AttachmentInput[]) {
 
    const session = await auth.api.getSession({
       headers: await headers(),
@@ -71,38 +90,31 @@ export async function bookOfficeHour(officeHourId: string) {
    }
 
    const studentId = session.user.id;
+   
+  const validKeys = attachments.every((file) =>
+    file.fileKey.startsWith(`attachments/${studentId}/`)
+  );
 
+  if (!validKeys) {
+    return { error: "Invalid attachment key" };
+  }
   try {
-    /*
-    const capacityCheck = await prisma.officeHour.findFirst({
-      where: {
-        id: officeHourId
-      },
-      include: {
-         capacity: true,
-          _count: {
-            select : {
-              bookings: true
-            }
-          }
-        }
-    });
 
-    //this shouldn't be possible if the button is disabled as expected. just a safety net for unexpected behavior
-    if(!capacityCheck) {
-      return {error: "Booking not found"}
-    }
-    
-    if( capacityCheck?.capacity == capacityCheck?._count.bookings) {
-      return {error : "Booking is full"}
-    }*/
     await prisma.bookings.create({
       data: {
-        officeHourId: officeHourId,
-        studentID: studentId
+        officeHourId,
+        studentID: studentId,
+        attachments: {
+          create: attachments.map((file) => ({
+            fileName: file.fileName,
+            fileKey: file.fileKey,
+            contentType: file.contentType,
+            size: file.size,
+          })),
+        },
       },
     });
-    
+
   const bookingCount = await prisma.bookings.count({
     where: { officeHourId },
   });
@@ -125,10 +137,32 @@ export async function unbookOfficeHour(bookingId: string) {
     });
    if(!session || session.user.role != "STUDENT") {
       throw new Error("Unauthorized enrollment attempt.");
-   }
+    }
    const studentId = session.user.id;
 
   try {
+
+    const booking = await prisma.bookings.findFirst({
+      where: {
+        id: bookingId,
+        studentID: studentId
+        },
+      include: {
+        attachments: true
+        }
+      });
+
+    if (!booking) {
+      return { error: "Booking not found" };
+      }
+    for (const attachment of booking.attachments) {
+      await r2.send(
+        new DeleteObjectCommand({
+          Bucket: process.env.R2_BUCKET_NAME!,
+          Key: attachment.fileKey,
+        })
+      );
+    }
     await prisma.bookings.delete({
       where: {
          id: bookingId
@@ -136,10 +170,75 @@ export async function unbookOfficeHour(bookingId: string) {
       });
   } 
 
-
   catch (error) {
     return { error: "Error unbooking office hour" };
   }
-  revalidatePath("/");
+  revalidatePath("/student");
   return { error: null };
+}
+
+export async function createUploadUrl(fileName: string, contentType: string, size: number): Promise<UploadUrlResult> {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+      });
+    if(!session || session.user.role != "STUDENT") {
+      throw new Error("Unauthorized enrollment attempt.");
+      }
+
+    const studentId = session.user.id;
+
+    const allowedTypes = ["application/pdf", "image/png", "image/jpeg"];
+    const maxFileSize = 10 * 1024 * 1024;
+    if(!allowedTypes.includes(contentType)) {
+      return {url: null, key: null, error: "Unsupported content type"}
+    }
+
+    if(size <= 0 || size > maxFileSize) {
+      return {url: null, key: null, error: "Maximum file size is 10 MB"}
+    }
+
+    
+    const key = `attachments/${studentId}/${randomUUID()}`;
+    const command = new PutObjectCommand({
+      Bucket: process.env.R2_BUCKET_NAME!,
+      Key: key,
+      ContentType: contentType,
+      });
+
+      
+    const url = await getSignedUrl(r2, command, {
+    expiresIn: 300,
+      });
+
+    return {url, key, error: null};
+
+
+  } catch (error) {
+    return {url: null, key: null, error: "R2 connection failure" };
+  }
+}
+
+export async function uploadFile(file: File) {
+  const result = await createUploadUrl(
+    file.name,
+    file.type,
+    file.size
+  );
+
+  if (!result.url || !result.key) {
+    return result;
+  }
+
+
+  const response = await fetch(result.url, {
+    method: "PUT",
+    headers: {
+      "Content-Type": file.type,
+    },
+    body: file,
+  });
+
+
+  return result;
 }

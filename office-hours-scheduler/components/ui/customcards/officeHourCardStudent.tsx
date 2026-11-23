@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter} 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Users } from "lucide-react";
-import BookButton from "../bookButton";
+import BookButton from "@/components/ui/customButtons/bookButton";
 type Props = {
   officeHourId: string
   courseName: string;

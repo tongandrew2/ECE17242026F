@@ -168,6 +168,7 @@ export type BookingsWhereInput = {
   officeHourId?: Prisma.UuidFilter<"Bookings"> | string
   student?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   officeHour?: Prisma.XOR<Prisma.OfficeHourScalarRelationFilter, Prisma.OfficeHourWhereInput>
+  attachments?: Prisma.BookingAttachmentListRelationFilter
 }
 
 export type BookingsOrderByWithRelationInput = {
@@ -176,6 +177,7 @@ export type BookingsOrderByWithRelationInput = {
   officeHourId?: Prisma.SortOrder
   student?: Prisma.UserOrderByWithRelationInput
   officeHour?: Prisma.OfficeHourOrderByWithRelationInput
+  attachments?: Prisma.BookingAttachmentOrderByRelationAggregateInput
 }
 
 export type BookingsWhereUniqueInput = Prisma.AtLeast<{
@@ -188,6 +190,7 @@ export type BookingsWhereUniqueInput = Prisma.AtLeast<{
   officeHourId?: Prisma.UuidFilter<"Bookings"> | string
   student?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   officeHour?: Prisma.XOR<Prisma.OfficeHourScalarRelationFilter, Prisma.OfficeHourWhereInput>
+  attachments?: Prisma.BookingAttachmentListRelationFilter
 }, "id" | "studentID_officeHourId">
 
 export type BookingsOrderByWithAggregationInput = {
@@ -212,24 +215,28 @@ export type BookingsCreateInput = {
   id?: string
   student: Prisma.UserCreateNestedOneWithoutBookingsInput
   officeHour: Prisma.OfficeHourCreateNestedOneWithoutBookingsInput
+  attachments?: Prisma.BookingAttachmentCreateNestedManyWithoutBookingInput
 }
 
 export type BookingsUncheckedCreateInput = {
   id?: string
   studentID: string
   officeHourId: string
+  attachments?: Prisma.BookingAttachmentUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   student?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   officeHour?: Prisma.OfficeHourUpdateOneRequiredWithoutBookingsNestedInput
+  attachments?: Prisma.BookingAttachmentUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentID?: Prisma.StringFieldUpdateOperationsInput | string
   officeHourId?: Prisma.StringFieldUpdateOperationsInput | string
+  attachments?: Prisma.BookingAttachmentUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingsCreateManyInput = {
@@ -279,6 +286,11 @@ export type BookingsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   studentID?: Prisma.SortOrder
   officeHourId?: Prisma.SortOrder
+}
+
+export type BookingsScalarRelationFilter = {
+  is?: Prisma.BookingsWhereInput
+  isNot?: Prisma.BookingsWhereInput
 }
 
 export type BookingsCreateNestedManyWithoutStudentInput = {
@@ -365,14 +377,30 @@ export type BookingsUncheckedUpdateManyWithoutOfficeHourNestedInput = {
   deleteMany?: Prisma.BookingsScalarWhereInput | Prisma.BookingsScalarWhereInput[]
 }
 
+export type BookingsCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.BookingsCreateWithoutAttachmentsInput, Prisma.BookingsUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.BookingsCreateOrConnectWithoutAttachmentsInput
+  connect?: Prisma.BookingsWhereUniqueInput
+}
+
+export type BookingsUpdateOneRequiredWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingsCreateWithoutAttachmentsInput, Prisma.BookingsUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.BookingsCreateOrConnectWithoutAttachmentsInput
+  upsert?: Prisma.BookingsUpsertWithoutAttachmentsInput
+  connect?: Prisma.BookingsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingsUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.BookingsUpdateWithoutAttachmentsInput>, Prisma.BookingsUncheckedUpdateWithoutAttachmentsInput>
+}
+
 export type BookingsCreateWithoutStudentInput = {
   id?: string
   officeHour: Prisma.OfficeHourCreateNestedOneWithoutBookingsInput
+  attachments?: Prisma.BookingAttachmentCreateNestedManyWithoutBookingInput
 }
 
 export type BookingsUncheckedCreateWithoutStudentInput = {
   id?: string
   officeHourId: string
+  attachments?: Prisma.BookingAttachmentUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingsCreateOrConnectWithoutStudentInput = {
@@ -413,11 +441,13 @@ export type BookingsScalarWhereInput = {
 export type BookingsCreateWithoutOfficeHourInput = {
   id?: string
   student: Prisma.UserCreateNestedOneWithoutBookingsInput
+  attachments?: Prisma.BookingAttachmentCreateNestedManyWithoutBookingInput
 }
 
 export type BookingsUncheckedCreateWithoutOfficeHourInput = {
   id?: string
   studentID: string
+  attachments?: Prisma.BookingAttachmentUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingsCreateOrConnectWithoutOfficeHourInput = {
@@ -446,6 +476,46 @@ export type BookingsUpdateManyWithWhereWithoutOfficeHourInput = {
   data: Prisma.XOR<Prisma.BookingsUpdateManyMutationInput, Prisma.BookingsUncheckedUpdateManyWithoutOfficeHourInput>
 }
 
+export type BookingsCreateWithoutAttachmentsInput = {
+  id?: string
+  student: Prisma.UserCreateNestedOneWithoutBookingsInput
+  officeHour: Prisma.OfficeHourCreateNestedOneWithoutBookingsInput
+}
+
+export type BookingsUncheckedCreateWithoutAttachmentsInput = {
+  id?: string
+  studentID: string
+  officeHourId: string
+}
+
+export type BookingsCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.BookingsWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingsCreateWithoutAttachmentsInput, Prisma.BookingsUncheckedCreateWithoutAttachmentsInput>
+}
+
+export type BookingsUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<Prisma.BookingsUpdateWithoutAttachmentsInput, Prisma.BookingsUncheckedUpdateWithoutAttachmentsInput>
+  create: Prisma.XOR<Prisma.BookingsCreateWithoutAttachmentsInput, Prisma.BookingsUncheckedCreateWithoutAttachmentsInput>
+  where?: Prisma.BookingsWhereInput
+}
+
+export type BookingsUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.BookingsWhereInput
+  data: Prisma.XOR<Prisma.BookingsUpdateWithoutAttachmentsInput, Prisma.BookingsUncheckedUpdateWithoutAttachmentsInput>
+}
+
+export type BookingsUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  student?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  officeHour?: Prisma.OfficeHourUpdateOneRequiredWithoutBookingsNestedInput
+}
+
+export type BookingsUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentID?: Prisma.StringFieldUpdateOperationsInput | string
+  officeHourId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
 export type BookingsCreateManyStudentInput = {
   id?: string
   officeHourId: string
@@ -454,11 +524,13 @@ export type BookingsCreateManyStudentInput = {
 export type BookingsUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   officeHour?: Prisma.OfficeHourUpdateOneRequiredWithoutBookingsNestedInput
+  attachments?: Prisma.BookingAttachmentUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingsUncheckedUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   officeHourId?: Prisma.StringFieldUpdateOperationsInput | string
+  attachments?: Prisma.BookingAttachmentUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingsUncheckedUpdateManyWithoutStudentInput = {
@@ -474,11 +546,13 @@ export type BookingsCreateManyOfficeHourInput = {
 export type BookingsUpdateWithoutOfficeHourInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   student?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  attachments?: Prisma.BookingAttachmentUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingsUncheckedUpdateWithoutOfficeHourInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentID?: Prisma.StringFieldUpdateOperationsInput | string
+  attachments?: Prisma.BookingAttachmentUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingsUncheckedUpdateManyWithoutOfficeHourInput = {
@@ -487,6 +561,35 @@ export type BookingsUncheckedUpdateManyWithoutOfficeHourInput = {
 }
 
 
+/**
+ * Count Type BookingsCountOutputType
+ */
+
+export type BookingsCountOutputType = {
+  attachments: number
+}
+
+export type BookingsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  attachments?: boolean | BookingsCountOutputTypeCountAttachmentsArgs
+}
+
+/**
+ * BookingsCountOutputType without action
+ */
+export type BookingsCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingsCountOutputType
+   */
+  select?: Prisma.BookingsCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * BookingsCountOutputType without action
+ */
+export type BookingsCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingAttachmentWhereInput
+}
+
 
 export type BookingsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -494,6 +597,8 @@ export type BookingsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   officeHourId?: boolean
   student?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   officeHour?: boolean | Prisma.OfficeHourDefaultArgs<ExtArgs>
+  attachments?: boolean | Prisma.Bookings$attachmentsArgs<ExtArgs>
+  _count?: boolean | Prisma.BookingsCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bookings"]>
 
 export type BookingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -522,6 +627,8 @@ export type BookingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type BookingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   officeHour?: boolean | Prisma.OfficeHourDefaultArgs<ExtArgs>
+  attachments?: boolean | Prisma.Bookings$attachmentsArgs<ExtArgs>
+  _count?: boolean | Prisma.BookingsCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BookingsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -537,6 +644,7 @@ export type $BookingsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     student: Prisma.$UserPayload<ExtArgs>
     officeHour: Prisma.$OfficeHourPayload<ExtArgs>
+    attachments: Prisma.$BookingAttachmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -938,6 +1046,7 @@ export interface Prisma__BookingsClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   student<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   officeHour<T extends Prisma.OfficeHourDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OfficeHourDefaultArgs<ExtArgs>>): Prisma.Prisma__OfficeHourClient<runtime.Types.Result.GetResult<Prisma.$OfficeHourPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  attachments<T extends Prisma.Bookings$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Bookings$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1368,6 +1477,30 @@ export type BookingsDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Bookings to delete.
    */
   limit?: number
+}
+
+/**
+ * Bookings.attachments
+ */
+export type Bookings$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingAttachment
+   */
+  select?: Prisma.BookingAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingAttachment
+   */
+  omit?: Prisma.BookingAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingAttachmentInclude<ExtArgs> | null
+  where?: Prisma.BookingAttachmentWhereInput
+  orderBy?: Prisma.BookingAttachmentOrderByWithRelationInput | Prisma.BookingAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.BookingAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingAttachmentScalarFieldEnum | Prisma.BookingAttachmentScalarFieldEnum[]
 }
 
 /**

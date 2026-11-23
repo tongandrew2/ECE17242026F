@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter} 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Users } from "lucide-react";
-import UnbookButton from "../unbookButton";
+import UnbookButton from "@/components/ui/customButtons/unbookButton";
 type Props = {
   bookingId: string
   courseName: string;
@@ -39,14 +39,16 @@ export default function BookingCardStudent({bookingId, courseName, courseCode, s
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-muted-foreground" />
               <span>
-                {start.toLocaleTimeString([], {
+                {start.toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZone: "America/Toronto",
                 })}
                 {" – "}
-                {end.toLocaleTimeString([], {
+                {end.toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZone: "America/Toronto",
                 })}
               </span>
             </div>

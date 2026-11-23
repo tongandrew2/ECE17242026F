@@ -191,6 +191,7 @@ export type CourseOrderByWithRelationInput = {
 
 export type CourseWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  professorId_code?: Prisma.CourseProfessorIdCodeCompoundUniqueInput
   AND?: Prisma.CourseWhereInput | Prisma.CourseWhereInput[]
   OR?: Prisma.CourseWhereInput[]
   NOT?: Prisma.CourseWhereInput | Prisma.CourseWhereInput[]
@@ -200,7 +201,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   professor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   enrollments?: Prisma.EnrollmentListRelationFilter
   officeHours?: Prisma.OfficeHourListRelationFilter
-}, "id">
+}, "id" | "professorId_code">
 
 export type CourseOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -286,6 +287,11 @@ export type CourseListRelationFilter = {
 
 export type CourseOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type CourseProfessorIdCodeCompoundUniqueInput = {
+  professorId: string
+  code: string
 }
 
 export type CourseCountOrderByAggregateInput = {

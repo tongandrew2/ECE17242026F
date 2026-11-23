@@ -405,7 +405,8 @@ export const ModelName = {
   Enrollment: 'Enrollment',
   OfficeHour: 'OfficeHour',
   Bookings: 'Bookings',
-  Waitlist: 'Waitlist'
+  Waitlist: 'Waitlist',
+  BookingAttachment: 'BookingAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "course" | "enrollment" | "officeHour" | "bookings" | "waitlist"
+    modelProps: "user" | "session" | "account" | "verification" | "course" | "enrollment" | "officeHour" | "bookings" | "waitlist" | "bookingAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1091,6 +1092,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BookingAttachment: {
+      payload: Prisma.$BookingAttachmentPayload<ExtArgs>
+      fields: Prisma.BookingAttachmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BookingAttachmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BookingAttachmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>
+        }
+        findFirst: {
+          args: Prisma.BookingAttachmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BookingAttachmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>
+        }
+        findMany: {
+          args: Prisma.BookingAttachmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>[]
+        }
+        create: {
+          args: Prisma.BookingAttachmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>
+        }
+        createMany: {
+          args: Prisma.BookingAttachmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BookingAttachmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>[]
+        }
+        delete: {
+          args: Prisma.BookingAttachmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>
+        }
+        update: {
+          args: Prisma.BookingAttachmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.BookingAttachmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BookingAttachmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BookingAttachmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.BookingAttachmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttachmentPayload>
+        }
+        aggregate: {
+          args: Prisma.BookingAttachmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBookingAttachment>
+        }
+        groupBy: {
+          args: Prisma.BookingAttachmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingAttachmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BookingAttachmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingAttachmentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1234,6 +1309,19 @@ export const WaitlistScalarFieldEnum = {
 } as const
 
 export type WaitlistScalarFieldEnum = (typeof WaitlistScalarFieldEnum)[keyof typeof WaitlistScalarFieldEnum]
+
+
+export const BookingAttachmentScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  fileName: 'fileName',
+  fileKey: 'fileKey',
+  contentType: 'contentType',
+  size: 'size',
+  uploadedAt: 'uploadedAt'
+} as const
+
+export type BookingAttachmentScalarFieldEnum = (typeof BookingAttachmentScalarFieldEnum)[keyof typeof BookingAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1488,6 +1576,7 @@ export type GlobalOmitConfig = {
   officeHour?: Prisma.OfficeHourOmit
   bookings?: Prisma.BookingsOmit
   waitlist?: Prisma.WaitlistOmit
+  bookingAttachment?: Prisma.BookingAttachmentOmit
 }
 
 /* Types for Logging */
