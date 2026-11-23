@@ -68,29 +68,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
       <CardContent>
         <div className="grid grid-cols-2 gap-4">
 
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-              <span>{start.toLocaleDateString("en-US")}</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-muted-foreground" />
-              <span>
-                {start.toLocaleTimeString("en-US", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  timeZone: "America/Toronto",
-                })}
-                {" – "}
-                {end.toLocaleTimeString("en-US", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  timeZone: "America/Toronto",
-                })}
-              </span>
-            </div>
-          </div>
+          <StartAndEndTime start={start} end={end}/>
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -116,7 +94,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
 
         </div>
 
-        <div className="ml-auto flex flex-row items-end gap-3">
+        <div className="ml-auto flex flex-row items-end gap-3" onClick={(e)=> e.stopPropagation()}>
         <DeleteOfficeHourButton officeHourId={id} courseCode={courseCode} startTime={start}/>
         </div>
       </CardContent>
@@ -167,8 +145,6 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
                     ))
                   )}
                 </div>
-
-                {/* Attachments will go here next */}
               </div>
             ))
           )}
