@@ -1,8 +1,25 @@
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Calendar, Clock, Users } from "lucide-react";
+import { Calendar, Clock, Users, File } from "lucide-react";
 import DeleteOfficeHourButton from "@/components/ui/customButtons/deleteOfficeHourButton"
+import { Prisma } from "@/src/generated/prisma/client";
+import { Dialog, DialogDescription, DialogTrigger, DialogHeader, DialogContent, DialogTitle, DialogFooter} from "@/components/ui/dialog";
+import { useState } from "react";
+import { getDownloadUrl } from "@/src/lib/professoractions";
+import StartAndEndTime from "@/components/ui/startAndEndTime"
+type OfficeHourWithBookings = Prisma.OfficeHourGetPayload<{
+  include: {
+    course: true,
+    bookings: {
+      include: {
+        student: true,
+        attachments: true,
+      },
+    },
+  },
+}>;
+
 type Props = {
   id: string
   courseName: string;
@@ -11,13 +28,32 @@ type Props = {
   end: Date;
   capacity: number;
   booked: number;
+  bookings: OfficeHourWithBookings["bookings"];
 };
 
-export default function OfficeHourCardProfessor({id, courseName, courseCode, start, end, capacity, booked}: Props) {
+export default function OfficeHourCardProfessor({id, courseName, courseCode, start, end, capacity, booked, bookings}: Props) {
   const remaining = capacity - booked;
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleDownload(fileKey: string, fileName: string) {
+    const result = await getDownloadUrl(fileKey, fileName);
+      if (result.error) {
+        setError(result.error);
+      return;
+     }
+
+     //url is guaranteed to exist if there is no error. add this condition so typescript doesn't complain
+     if(result.url) {
+        window.open(result.url, "_blank");
+     }
+    }
+
+  
 
   return (
-    <Card>
+    <>
+    <Card className="cursor-pointer hover:-translate-y-1 hover:shadow-lg hover:border-primary/50" onClick={() => setOpen(true)}>
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>
@@ -35,7 +71,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-muted-foreground" />
-              <span>{start.toLocaleDateString()}</span>
+              <span>{start.toLocaleDateString("en-US")}</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -85,5 +121,60 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
         </div>
       </CardContent>
     </Card>
+
+
+  <Dialog open={open} onOpenChange={setOpen}>
+    <DialogContent className="max-w-3xl sm:max-w-2xl max-h-[85vh] flex flex-col">
+      <DialogHeader>
+        <DialogTitle>
+          Office Hour for {courseCode} : {courseName}
+        </DialogTitle>
+        <StartAndEndTime start={start} end={end}/>
+        <DialogDescription>
+          View all student bookings and attachments here.
+        </DialogDescription>
+      </DialogHeader>
+
+        <div className="space-y-3">
+
+          {/*When mapping all bookings, map the student credentials, then map the attachments that each student booking has */}
+          {bookings.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No students have booked this office hour yet.
+            </p>
+          ) : (
+            bookings.map((booking) => (
+              <div key={booking.id} className="rounded-lg border bg-card p-4 space-y-3 transition-colors hover:bg-muted/30">
+                <p className="font-medium">{booking.student.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {booking.student.email}
+                </p>
+                <div className="mt-3 space-y-2">
+                  {booking.attachments.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No attachments
+                    </p>
+                  ) : (
+                    booking.attachments.map((attachment) => (
+                      <div
+                        key={attachment.id}
+                        className="flex items-center gap-2 rounded-md bg-muted p-2 text-sm cursor-pointer"
+                        onClick={() => handleDownload(attachment.fileKey, attachment.fileName)}
+                      >
+                        <File className="h-4 w-4 text-muted-foreground" />
+                        <span>{attachment.fileName}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Attachments will go here next */}
+              </div>
+            ))
+          )}
+        </div>
+    </DialogContent>
+  </Dialog>
+  </>
   );
 }

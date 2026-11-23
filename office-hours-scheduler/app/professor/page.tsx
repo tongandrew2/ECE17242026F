@@ -51,7 +51,8 @@ async function getOfficeHours(professorId: string) {
         },
         bookings: {
           include: {
-            student: true
+            student: true,
+            attachments: true
           }
         }
       },
@@ -172,7 +173,7 @@ export default async function ProfessorPage() {
             </Card>
           ) : (
             officeHours.map((officeHour) => (
-              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings}/>
+              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings} bookings={officeHour.bookings}/>
             ))
           )}
         </section>

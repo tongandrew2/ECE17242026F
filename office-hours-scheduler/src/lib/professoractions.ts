@@ -4,9 +4,10 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "./prisma";
 import { auth }  from "@/src/lib/auth";
-import { off } from "process";
+import { r2 } from "@/src/lib/r2";
 import { Prisma } from "@/src/generated/prisma/client";
-
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export async function createCourse(formData: FormData) {
 
@@ -166,4 +167,33 @@ export async function deleteOfficeHour(officeHourId: string) {
   }
   revalidatePath("/professor");
   return { error: null };
+}
+
+export async function getDownloadUrl(fileKey: string, fileName: string) {
+  try {
+
+   const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+   if(!session || session.user.role != "PROFESSOR") {
+      throw new Error("Unauthorized download attempt.");
+   }
+
+   //add security check: attachment id belonging to office hour of logged in profesor
+    const command = new GetObjectCommand({
+      Bucket: process.env.R2_BUCKET_NAME!,
+      Key: fileKey,
+      ResponseContentDisposition: `attachment; filename="${fileName}"`,
+      });
+
+    const url = await getSignedUrl(r2, command, {
+      expiresIn: 300,
+      });
+
+    return {url, error: null};
+
+  } catch (error) {
+    return {url: null, error: "R2 connection failure" };
+  }
 }
