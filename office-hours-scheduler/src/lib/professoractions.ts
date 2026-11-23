@@ -7,6 +7,7 @@ import { auth }  from "@/src/lib/auth";
 import { r2 } from "@/src/lib/r2";
 import { Prisma } from "@/src/generated/prisma/client";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export async function createCourse(formData: FormData) {
@@ -63,11 +64,39 @@ export async function deleteCourse(courseId: string) {
    const professorId = session.user.id;
 
   try {
+    const course = await prisma.course.findUnique({
+      where: { id: courseId },
+      select: {
+        officeHours: {
+          select: {
+            bookings: {
+              select: {
+                attachments: {
+                  select: {
+                    fileKey: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if(!course) {
+      return {error: "Course not found."}
+    }
+    
+    const fileKeys = course.officeHours.flatMap((officeHour) => officeHour.bookings.flatMap((booking) => booking.attachments.map(attachment => attachment.fileKey)));
+
+
     await prisma.course.delete({
       where: {
         id: courseId
       },
     });
+
+    await deleteR2Objects(fileKeys);
     
   } catch (error) {
     return { error: "Error deleting course" };
@@ -91,15 +120,10 @@ export async function createOfficeHour(formData: FormData) {
    const start = formData.get("startTime");
    const end = formData.get("endTime");
    const capacity = formData.get("capacity");
-    console.log({
-    courseId: typeof courseId,
-    start: typeof start,
-    end: typeof end,
-    capacity: typeof capacity,
-  });
+
    //type validation for prisma
 
-if (typeof courseId !== "string" || !courseId) {
+  if (typeof courseId !== "string" || !courseId) {
     return {error: "Please select a course."}
   }
   if (typeof start !== "string" || typeof end !== "string" || typeof capacity !== "string") {
@@ -143,24 +167,51 @@ if (typeof courseId !== "string" || !courseId) {
   revalidatePath("/professor");
   return { error: null };
 }
-export async function deleteOfficeHour(officeHourId: string) {
 
-   const session = await auth.api.getSession({
+
+export async function deleteOfficeHour(officeHourId: string) {
+    const session = await auth.api.getSession({
       headers: await headers(),
     });
-   if(!session || session.user.role != "PROFESSOR") {
+    if(!session || session.user.role != "PROFESSOR") {
       throw new Error("Unauthorized deletion attempt.");
-   }
-   const studentId = session.user.id;
-
+    }
+    const professorId = session.user.id;
+    
   try {
+    const officeHour = await prisma.officeHour.findUnique({
+      where: { id: officeHourId },
+      select: {
+        bookings: {
+          select: {
+            attachments: {
+              select: {
+                fileKey: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!officeHour) {
+      return ({error: "Office hour not found."})
+    }
+
+    // Use a flat map to avoid having to deal with 2d arrays of attachments
+    const fileKeys = officeHour.bookings.flatMap(booking =>
+      booking.attachments.map(attachment => attachment.fileKey)
+    );
+
+
+    await deleteR2Objects(fileKeys);
     await prisma.officeHour.delete({
       where: {
          id: officeHourId
          }
       });
-  } 
 
+  } 
 
   catch (error) {
     return { error: "Error deleting office hour" };
@@ -169,9 +220,9 @@ export async function deleteOfficeHour(officeHourId: string) {
   return { error: null };
 }
 
-export async function getDownloadUrl(fileKey: string, fileName: string) {
+export async function getDownloadUrl(attachmentId: string, fileKey: string, fileName: string) {
   try {
-
+    
    const session = await auth.api.getSession({
       headers: await headers(),
     });
@@ -180,8 +231,31 @@ export async function getDownloadUrl(fileKey: string, fileName: string) {
       throw new Error("Unauthorized download attempt.");
    }
 
-   //add security check: attachment id belonging to office hour of logged in profesor
-    const command = new GetObjectCommand({
+
+  const attachment = await prisma.bookingAttachment.findUnique({
+    where: {id: attachmentId},
+    select: {
+      booking: {
+        select: {
+          officeHour: {
+            select: {
+              course: {
+                select: {
+                  professorId: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+  if (!attachment || attachment.booking.officeHour.course.professorId !== session.user.id) {
+      throw new Error("You are not the professor of this booking's course.");
+    }
+
+   const command = new GetObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME!,
       Key: fileKey,
       ResponseContentDisposition: `attachment; filename="${fileName}"`,
@@ -196,4 +270,18 @@ export async function getDownloadUrl(fileKey: string, fileName: string) {
   } catch (error) {
     return {url: null, error: "R2 connection failure" };
   }
+}
+
+async function deleteR2Objects(fileKeys: string[]) {
+  if (fileKeys.length === 0) return;
+
+  await r2.send(
+    new DeleteObjectsCommand({
+      Bucket: process.env.R2_BUCKET_NAME!,
+      Delete: {
+        Objects: fileKeys.map(key => ({ Key: key })),
+        Quiet: true,
+      },
+    })
+  );
 }

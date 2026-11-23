@@ -36,8 +36,8 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleDownload(fileKey: string, fileName: string) {
-    const result = await getDownloadUrl(fileKey, fileName);
+  async function handleDownload(attachmentId: string, fileKey: string, fileName: string) {
+    const result = await getDownloadUrl(attachmentId, fileKey, fileName);
       if (result.error) {
         setError(result.error);
       return;
@@ -159,7 +159,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
                       <div
                         key={attachment.id}
                         className="flex items-center gap-2 rounded-md bg-muted p-2 text-sm cursor-pointer"
-                        onClick={() => handleDownload(attachment.fileKey, attachment.fileName)}
+                        onClick={() => handleDownload(attachment.id, attachment.fileKey, attachment.fileName)}
                       >
                         <File className="h-4 w-4 text-muted-foreground" />
                         <span>{attachment.fileName}</span>
