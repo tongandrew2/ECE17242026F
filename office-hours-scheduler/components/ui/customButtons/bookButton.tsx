@@ -48,10 +48,10 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
 
       const result = await bookOfficeHour(officeHourId, attachments);
 
-      /*
-      if(!result.error) {
-        onBooked();
-      }*/
+      if(result.error) {
+        setError(result.error);
+        return;
+      }
     });
   }
 
@@ -99,7 +99,7 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
         </div>
 
         {error && (
-          <p className="text-sm text-red-500">
+          <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </p>
         )}

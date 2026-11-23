@@ -47,7 +47,7 @@ export default function CreateCourseButton() {
                 <Input id="name" name="name" required />
               </div>
 
-              {error && <p className="space-y-4 mt-3 mb-3 py-2 test-sm text-center text-red-500 rounded-md border border-red-200 bg-red-50">{error}</p>}
+              {error && <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               
               <DialogFooter>
                 <Button type="submit">Create Course</Button>

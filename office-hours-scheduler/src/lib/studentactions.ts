@@ -89,7 +89,7 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
       throw new Error("Unauthorized booking attempt.");
    }
 
-   const studentId = session.user.id;
+  const studentId = session.user.id;
    
   const validKeys = attachments.every((file) =>
     file.fileKey.startsWith(`attachments/${studentId}/`)
@@ -98,7 +98,28 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
   if (!validKeys) {
     return { error: "Invalid attachment key" };
   }
+
+
   try {
+
+    //preliminary capacity check until SSE is implemented
+    const bookingCount = await prisma.bookings.count({
+      where: { officeHourId },
+    });
+
+    const officeHour = await prisma.officeHour.findFirst({
+      where: {
+        id: officeHourId
+      },
+      select: {
+        capacity: true
+      }
+    });
+
+    if(officeHour != null && bookingCount >= officeHour.capacity) {
+      return ({error: "Office hour is full"})
+    }
+    //end of preliminary check
 
     await prisma.bookings.create({
       data: {
@@ -115,9 +136,7 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
       },
     });
 
-  const bookingCount = await prisma.bookings.count({
-    where: { officeHourId },
-  });
+
 
   //broadcast({officeHourId, booked: bookingCount, capacity: capacityCheck.capacity});
   } 
