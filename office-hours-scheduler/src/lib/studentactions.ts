@@ -239,25 +239,28 @@ export async function createUploadUrl(fileName: string, contentType: string, siz
 }
 
 export async function uploadFile(file: File) {
-  const result = await createUploadUrl(
-    file.name,
-    file.type,
-    file.size
-  );
+  try {
+    const result = await createUploadUrl(
+      file.name,
+      file.type,
+      file.size
+    );
 
-  if (!result.url || !result.key) {
+    if (!result.url || !result.key) {
+      return result;
+    }
+
+
+    const response = await fetch(result.url, {
+      method: "PUT",
+      headers: {
+        "Content-Type": file.type,
+      },
+      body: file,
+    });
     return result;
   }
-
-
-  const response = await fetch(result.url, {
-    method: "PUT",
-    headers: {
-      "Content-Type": file.type,
-    },
-    body: file,
-  });
-
-
-  return result;
+  catch (error) {
+    return {url: null, key: null, error: "File upload failure"};
+  }
 }

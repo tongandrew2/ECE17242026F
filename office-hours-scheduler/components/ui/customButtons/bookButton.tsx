@@ -23,8 +23,6 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
   function handleBook() {
 
     startTransition(async () => {
-
-      
       const attachments: AttachmentInput[] = [];
 
       for (const file of files) {
@@ -47,11 +45,14 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
       }
 
       const result = await bookOfficeHour(officeHourId, attachments);
-
       if(result.error) {
         setError(result.error);
+        await deleteR2Objects(attachments.map((attachment) => attachment.fileKey));
         return;
       }
+
+      setError(null);
+
     });
   }
 

@@ -62,7 +62,7 @@ export default function DeleteCourseButton({courseId, courseName,courseCode}: Pr
         </p>
 
         {error && (
-          <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </p>
         )}
