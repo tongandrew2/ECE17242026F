@@ -72,8 +72,9 @@ export async function unenrollFromCourse(courseId: string) {
         }
       },
     });
+    
   } catch (error) {
-    return { error: "Error enrolling in course" };
+    return { error: "Error unenrolling from course" };
   }
   revalidatePath("/");
   return { error: null };

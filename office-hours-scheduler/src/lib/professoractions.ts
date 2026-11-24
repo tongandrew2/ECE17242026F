@@ -106,6 +106,50 @@ export async function deleteCourse(courseId: string) {
 }
 
 
+export async function getOfficeHour(officeHourId: string) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+    });
+
+  if(!session || session.user.role !== "PROFESSOR") {
+    throw new Error("Unauthorized.");
+    }
+  const professorId = session.user.id;
+
+  try {
+    const result = await prisma.officeHour.findFirst({
+      where : {
+        id: officeHourId,
+        course: {
+          professorId: professorId
+        }
+      },
+      include: {
+        bookings: {
+          include: {
+            student: true,
+            attachments: true
+          }
+        },
+        _count: {
+          select: {
+            bookings: true
+          }
+        } 
+      }
+    })
+
+    if(!result) {
+      return {officeHour: null, error: "Office hour not found"}
+    }
+    return {officeHour: result, error: null}
+  }
+  catch (error) {
+    console.error();
+    return {officeHour: null, error: "Error fetching office hour"}
+  }
+}
+
 export async function createOfficeHour(formData: FormData) {
 
    const session = await auth.api.getSession({

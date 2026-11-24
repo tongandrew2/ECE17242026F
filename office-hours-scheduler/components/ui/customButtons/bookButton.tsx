@@ -1,13 +1,12 @@
 "use client";
 import { useTransition, useRef, useState} from "react";
-import { bookOfficeHour, createUploadUrl, uploadFile } from "@/src/lib/studentactions";
+import { bookOfficeHour, uploadFile } from "@/src/lib/studentactions";
 import { deleteR2Objects } from "@/src/lib/professoractions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";;
 import { Upload, File } from "lucide-react";
-import type { UpcomingBookings
+import type { UpcomingBookings } from "@/src/types/studentofficehour";
 
- } from "@/src/types/studentofficehour";
 type AttachmentInput = {
   fileName: string;
   fileKey: string;

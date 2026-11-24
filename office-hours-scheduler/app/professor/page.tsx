@@ -10,6 +10,7 @@ import CreateCourseButton from "@/components/ui/customButtons/createCourseButton
 import CreateOfficeHourButton from "@/components/ui/customButtons/createOfficeHourButton";
 import OfficeHourCardProfessor from "@/components/ui/customCards/officeHourCardProfessor";
 import { getCourses, getOfficeHours } from "@/src/lib/professorpage";
+import OfficeHourSectionProfessor from "@/components/ui/officeHourSectionProfessor";
 export const instant = false;
 
 export default async function ProfessorPage() {
@@ -101,26 +102,7 @@ export default async function ProfessorPage() {
         </section>
 
         {/* Upcoming bookings */}
-        <section className="space-y-4">
-          <div className="flex justify-between">
-            <h2 className="text-xl font-semibold text-slate-900">
-              Upcoming Office Hours
-            </h2>
-            <CreateOfficeHourButton courses={courses}/>
-          </div>
-
-          {officeHours.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-slate-500">
-                You are not hosting any upcoming office hours.
-              </CardContent>
-            </Card>
-          ) : (
-            officeHours.map((officeHour) => (
-              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings} bookings={officeHour.bookings}/>
-            ))
-          )}
-        </section>
+        <OfficeHourSectionProfessor officeHours={officeHours} courses={courses}/>
       </div>
     </main>
   );

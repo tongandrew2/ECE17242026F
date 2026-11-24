@@ -5,8 +5,8 @@ import { Calendar, Clock, Users, File } from "lucide-react";
 import DeleteOfficeHourButton from "@/components/ui/customButtons/deleteOfficeHourButton"
 import { Prisma } from "@/src/generated/prisma/client";
 import { Dialog, DialogDescription, DialogTrigger, DialogHeader, DialogContent, DialogTitle, DialogFooter} from "@/components/ui/dialog";
-import { useState } from "react";
-import { getDownloadUrl } from "@/src/lib/professoractions";
+import { useState, useEffect} from "react";
+import { getDownloadUrl, getOfficeHour } from "@/src/lib/professoractions";
 import StartAndEndTime from "@/components/ui/startAndEndTime"
 type OfficeHourWithBookings = Prisma.OfficeHourGetPayload<{
   include: {
@@ -34,7 +34,37 @@ type Props = {
 export default function OfficeHourCardProfessor({id, courseName, courseCode, start, end, capacity, booked, bookings}: Props) {
   const remaining = capacity - booked;
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [currentBookings, setCurrentBookings] = useState(bookings);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    
+    async function fetchLatestBookings() {
+      try {
+        setLoading(true);
+        // Call getOfficeHour(id)
+        const result = await getOfficeHour(id);
+        if(result.error) {
+          setError("Error updating office hour");
+          return;
+        }
+        if(result.officeHour !== null && !result.error) {
+          setCurrentBookings(result.officeHour.bookings)
+          setError(null);
+        }
+      }
+      finally {
+        setLoading(false);
+      }
+      
+    }
+
+    fetchLatestBookings();
+  }, [open, id]);
+
 
   async function handleDownload(attachmentId: string, fileKey: string, fileName: string) {
     const result = await getDownloadUrl(attachmentId, fileKey, fileName);
@@ -48,6 +78,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
         window.open(result.url, "_blank");
      }
     }
+  
 
   
 
@@ -116,12 +147,14 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
         <div className="space-y-3">
 
           {/*When mapping all bookings, map the student credentials, then map the attachments that each student booking has */}
-          {bookings.length === 0 ? (
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading bookings...</p> 
+          ) : (currentBookings.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No students have booked this office hour yet.
             </p>
           ) : (
-            bookings.map((booking) => (
+            currentBookings.map((booking) => (
               <div key={booking.id} className="rounded-lg border bg-card p-4 space-y-3 transition-colors hover:bg-muted/30">
                 <p className="font-medium">{booking.student.name}</p>
                 <p className="text-sm text-muted-foreground">
@@ -147,7 +180,8 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
                 </div>
               </div>
             ))
-          )}
+          )
+        )}
         </div>
     </DialogContent>
   </Dialog>
