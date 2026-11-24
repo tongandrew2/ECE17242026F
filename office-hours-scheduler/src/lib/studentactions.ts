@@ -120,6 +120,9 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
       return ({error: "Office hour is full"})
     }
     //end of preliminary check
+    if(officeHour == null) {
+      return ({error: "Error finding office hour"})
+    }
 
     await prisma.bookings.create({
       data: {
@@ -138,7 +141,7 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
 
 
 
-  //broadcast({officeHourId, booked: bookingCount, capacity: capacityCheck.capacity});
+  broadcast({officeHourId, booked: bookingCount, capacity: officeHour.capacity});
   } 
 
   catch (error) {

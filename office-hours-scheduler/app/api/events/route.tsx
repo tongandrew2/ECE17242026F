@@ -1,19 +1,16 @@
 import { subscribe, unsubscribe } from "@/src/lib/event-emitter";
 
-//route handler for SSE
-let streamController: ReadableStreamDefaultController<string>;
-
 
 export async function GET() {
   const stream = new ReadableStream<string>({
+    
     start(controller) {
-      streamController = controller;
       subscribe(controller);
       controller.enqueue(": connected\n\n");
       },
 
-    cancel() {
-      unsubscribe(streamController);
+    cancel(controller) {
+      unsubscribe(controller);
     },
   });
 

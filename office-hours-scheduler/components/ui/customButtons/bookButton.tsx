@@ -1,5 +1,5 @@
 "use client";
-import { useTransition, useRef, useState } from "react";
+import { useTransition, useRef, useState} from "react";
 import { bookOfficeHour, createUploadUrl, uploadFile } from "@/src/lib/studentactions";
 import { deleteR2Objects } from "@/src/lib/professoractions";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
   const fileInputReference = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
 
   function handleBook() {
 
@@ -52,7 +53,8 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
       }
 
       setError(null);
-
+      setFiles([]);
+      setOpen(false);
     });
   }
 
@@ -61,8 +63,19 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
     setFiles(selectedFiles);
   };
 
+  function handleClose() {
+    setOpen(false);
+    setError(null);
+  }
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if(!nextOpen) {
+        handleClose();
+      }
+      else {
+        setOpen(true);
+      }
+    }}>
       <DialogTrigger
         render={
           <Button variant="default">
@@ -108,7 +121,7 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
         <DialogFooter>
           <Button
             variant="outline"
-            onClick={() => {setOpen(false)}}
+            onClick={handleClose}
             disabled={isPending}
           >
             Cancel
