@@ -81,35 +81,6 @@ export default async function StudentPage() {
           </p>
         </section>
 
-        {/* Overview cards */}
-        <section className="grid gap-4 sm:grid-cols-2">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-slate-500">
-                My Courses
-              </CardTitle>
-              <BookOpen className="h-5 w-5 text-indigo-600" />
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">{courses.length}</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-slate-500">
-                Upcoming Bookings
-              </CardTitle>
-              <CalendarDays className="h-5 w-5 text-indigo-600" />
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-bold">
-                {upcomingBookings.length}
-              </p>
-            </CardContent>
-          </Card>
-        </section>
-
         {/* Courses */}
         <section className="space-y-4">
           <h2 className="text-xl font-semibold text-slate-900">
