@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { AvailableOfficeHoursData } from "@/app/student/page";
 import { Card, CardContent} from "@/components/ui/card";
-import OfficeHourCardStudent from "./customcards/officeHourCardStudent";
+import OfficeHourCardStudent from "./customCards/officeHourCardStudent";
 
 
 export default function AvailableOfficeHours({initialOfficeHours} : {initialOfficeHours: AvailableOfficeHoursData}) {

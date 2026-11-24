@@ -10,138 +10,10 @@ import { GraduationCap, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide
 import LogoutButton from "@/components/ui/logout";
 import EnrollButton from "@/components/ui/customButtons/enrollButton";
 import UnenrollButton from "@/components/ui/customButtons/unenrollButton";
-import OfficeHourCardStudent from "@/components/ui/customcards/officeHourCardStudent";
-import BookingCardStudent from "@/components/ui/customcards/bookingCardStudent";
+import OfficeHourCardStudent from "@/components/ui/customCards/officeHourCardStudent";
+import BookingCardStudent from "@/components/ui/customCards/bookingCardStudent";
 import AvailableOfficeHours from "@/components/ui/availableOfficeHours";
-
-//when grabbing office hour data, split it into 3 categories:
-//1. upcoming office hours
-  //retrieve the bookings that have a start time later than current time (avoid grabbing past bookings)
-
-//2. waitlisted office hours
-//3. unenrolled office hours
-//don't bother with office hours of courses the student isn't enrolled in. 
-async function getBookings(studentId: string) {
-  try {
-    const bookings = await prisma.bookings.findMany({
-      where : {
-        studentID: studentId,
-        officeHour: {
-          start: {
-          gte: new Date(),
-        },
-    },
-      },
-      include: {
-        officeHour: {
-          include: {
-            course: true,
-              _count: {
-                select : {
-                  bookings: true
-                }
-              }
-          }
-        }
-      }
-    });
-
-
-  return { bookings, error: null };
-  } 
-  catch {
-    return { bookings: [], error: "Error loading bookings" };
-  }
-}
-
-async function getEnrolledCourses(studentId: string) 
-{
-  try {
-    const enrollments = await prisma.enrollment.findMany({
-      where: {studentId: studentId},
-      include: {
-        course: true
-      }
-    })
-
-    const courses = enrollments.map( (enrollment) => ({
-      id: enrollment.course.id,
-      name: enrollment.course.name,
-      code: enrollment.course.code,
-      professor: enrollment.course.professorId
-    }));
-
-    return { courses, error: null };
-  } 
-  catch (error) {
-    console.error("Error loading enrolled courses:", error);
-    return { courses: [], error: error };
-  }
-}
-
-async function getUnenrolledCourses(studentId: string) 
-{
-  try {
-    const unenrolledCourses = await prisma.course.findMany({
-      where: {
-        enrollments : {
-          none: {
-            studentId: studentId,
-          }
-        }
-      }
-    });
-
-    return { unenrolledCourses, error: null };
-  } 
-  catch {
-    return { unenrolledCourses: [],  error: "Error loading unenrolled courses" };
-  }
-}
-
-
-
-async function getAvailableOfficeHours(studentId: string) {
-  try {
-    const availableOfficeHours = await prisma.officeHour.findMany({
-      where: {
-        course: {
-          enrollments: {
-            some: {
-              studentId: studentId
-            }
-          }
-        },
-        bookings : {
-          none: {
-            studentID: studentId
-          }
-        },
-        start: {
-          gte: new Date()
-        }
-      },
-      include: {
-         course: true,
-          _count: {
-            select : {
-              bookings: true
-            }
-          }
-      }
-    });
-
-  return { availableOfficeHours, error: null };
-  } 
-  catch {
-    return { availableOfficeHours: [], error: "Error loading office hours" };
-    } 
-  }
-
-export type AvailableOfficeHoursData =
-  NonNullable<
-    Awaited<ReturnType<typeof getAvailableOfficeHours>>["availableOfficeHours"]
-  >;
+import { getBookings, getAvailableOfficeHours, getEnrolledCourses, getUnenrolledCourses } from "@/src/lib/studentpage";
 
 
 export default async function StudentPage() {
@@ -173,8 +45,6 @@ export default async function StudentPage() {
   const courses = coursesObject.courses;
 
   const unenrolledCoursesObject = await getUnenrolledCourses(session.user.id);
-  
-
   const unenrolledCourses = unenrolledCoursesObject.unenrolledCourses;
 
   const upcomingBookingsObject = await getBookings(session.user.id);
@@ -265,7 +135,7 @@ export default async function StudentPage() {
             ))}
           </div>
         </section>
-
+        
         {/* Upcoming bookings */}
         <section className="space-y-4">
           <h2 className="text-xl font-semibold text-slate-900">
@@ -289,16 +159,15 @@ export default async function StudentPage() {
         {/*use this component for sse imlementation
         <AvailableOfficeHours initialOfficeHours={availableOfficeHours}/>*/}
         <section className="space-y-4">
-            <h2 className="text-xl font-semibold text-slate-900">
-              Available Office Hours
-            </h2>
-        
-            {availableOfficeHours.length === 0 ? (
-              <Card>
-                 <CardContent className="py-8 text-center text-slate-500">
-                  There are no available office hours to book.
+          <h2 className="text-xl font-semibold text-slate-900">
+            Available Office Hours
+          </h2>
+          {availableOfficeHours.length === 0 ? (
+            <Card>
+               <CardContent className="py-8 text-center text-slate-500">
+                There are no available office hours to book.
                 </CardContent>
-              </Card>
+            </Card>
             ) : (
           availableOfficeHours.map((officeHour) => (
           <OfficeHourCardStudent
@@ -311,9 +180,10 @@ export default async function StudentPage() {
             capacity={officeHour.capacity}
             booked={officeHour._count.bookings}
           />
-        ))
-            )}
+            ))
+          )}
           </section>
+
         <section>
           <h2 className="text-xl font-semibold text-slate-900">
             Course Catalogue

@@ -79,7 +79,6 @@ export async function unenrollFromCourse(courseId: string) {
   return { error: null };
 }
 
-
 export async function bookOfficeHour(officeHourId: string, attachments: AttachmentInput[]) {
 
    const session = await auth.api.getSession({
