@@ -6,8 +6,6 @@ import { Card, CardContent} from "@/components/ui/card";
 
 import type { UpcomingBookings, AvailableOfficeHours} from "@/src/types/studentofficehour";
 import type { OfficeHourEvent } from "@/src/lib/event-emitter";
-import { BookingsScalarFieldEnum } from "@/src/generated/prisma/internal/prismaNamespace";
-
 type Props = {
   upcomingBookings: UpcomingBookings;
   availableOfficeHours: AvailableOfficeHours;
@@ -65,10 +63,32 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
   }, []);
 
   //upon making a booking: update the two state arrays accordingly
-  function handleBooked(booking: UpcomingBookings[number]) {
+  function handleBook(booking: UpcomingBookings[number]) {
     setCurrentBookings(previous => [...previous, booking]);
 
     setCurrentOfficeHours(previous => previous.filter(officeHour => officeHour.id !== booking.officeHourId));
+  }
+
+  function handleUnbook(bookingId: string, booked: number) {
+    const booking = currentBookings.find(
+      booking => booking.id === bookingId
+    );
+
+    if (!booking) return;
+
+    setCurrentBookings(previous => previous.filter(booking => booking.id !== bookingId));
+
+    setCurrentOfficeHours(previous => [
+      ...previous,
+        {
+          ...booking.officeHour,
+          _count: {
+            ...booking.officeHour._count,
+            bookings: booked,
+          },
+        },
+      ]);
+
   }
 
   return (
@@ -87,7 +107,7 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
             </Card>
           ) : (
             currentBookings.map((booking) => (
-                <BookingCardStudent key={booking.id} bookingId={booking.id} courseName={booking.officeHour.course.name} courseCode={booking.officeHour.course.code} start={booking.officeHour.start} end={booking.officeHour.end} capacity={booking.officeHour.capacity} booked={booking.officeHour._count.bookings}/>
+                <BookingCardStudent key={booking.id} bookingId={booking.id} courseName={booking.officeHour.course.name} courseCode={booking.officeHour.course.code} start={booking.officeHour.start} end={booking.officeHour.end} capacity={booking.officeHour.capacity} booked={booking.officeHour._count.bookings} onUnbook={handleUnbook}/>
             ))
           )}
         </section>
@@ -116,7 +136,7 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
             end={officeHour.end}
             capacity={officeHour.capacity}
             booked={officeHour._count.bookings}
-            onBooked={handleBooked}
+            onBooked={handleBook}
           />
             ))
           )}

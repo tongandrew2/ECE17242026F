@@ -17,10 +17,11 @@ type AttachmentInput = {
 
 type Props = {
   officeHourId: string,
+  remaining: number,
   onBooked: (booking: UpcomingBookings[number]) => void;
 }
 
-export default function BookButton({officeHourId, onBooked } : Props) {
+export default function BookButton({officeHourId, remaining, onBooked } : Props) {
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const fileInputReference = useRef<HTMLInputElement>(null);
@@ -87,7 +88,7 @@ export default function BookButton({officeHourId, onBooked } : Props) {
     }}>
       <DialogTrigger
         render={
-          <Button variant="default">
+          <Button disabled={remaining == 0} variant="default">
             Book
           </Button>
         }>
@@ -139,7 +140,7 @@ export default function BookButton({officeHourId, onBooked } : Props) {
           <Button
             variant="default"
             onClick={handleBook}
-            disabled={isPending}
+            disabled={isPending || remaining <= 0}
           >
             {isPending ? "Booking..." : "Book"}
           </Button>

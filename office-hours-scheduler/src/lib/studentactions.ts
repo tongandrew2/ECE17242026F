@@ -152,6 +152,7 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
       where: { officeHourId },
     });
 
+    
   broadcast({officeHourId, booked: newBookingCount, capacity: officeHour.capacity});
   revalidatePath("/student");
   return {booking: newBooking, error: null };
@@ -173,6 +174,7 @@ export async function unbookOfficeHour(bookingId: string) {
    const studentId = session.user.id;
 
   try {
+    
 
     const booking = await prisma.bookings.findFirst({
       where: {
@@ -180,13 +182,19 @@ export async function unbookOfficeHour(bookingId: string) {
         studentID: studentId
         },
       include: {
-        attachments: true
+        attachments: true,
+        officeHour : {
+          select: {
+            capacity: true
+          }
         }
-      });
+      }
+    });
 
     if (!booking) {
-      return { error: "Booking not found" };
+      return {booked: null, error: "Booking not found" };
       }
+
     for (const attachment of booking.attachments) {
       await r2.send(
         new DeleteObjectCommand({
@@ -195,18 +203,28 @@ export async function unbookOfficeHour(bookingId: string) {
         })
       );
     }
+
     await prisma.bookings.delete({
       where: {
          id: bookingId
          }
       });
-  } 
 
+    //obtain information for SSE broadcast
+    const officeHourId = booking.officeHourId;
+    const capacity = booking.officeHour.capacity;
+    const newBookingCount = await prisma.bookings.count({
+      where: { officeHourId },
+    });
+
+
+    broadcast({officeHourId, booked: newBookingCount, capacity: booking.officeHour.capacity});
+    revalidatePath("/student");
+    return {booked: newBookingCount, error: null}
+  } 
   catch (error) {
-    return { error: "Error unbooking office hour" };
+    return {booked: null, error: "Error unbooking office hour" };
   }
-  revalidatePath("/student");
-  return { error: null };
 }
 
 export async function createUploadUrl(fileName: string, contentType: string, size: number): Promise<UploadUrlResult> {
