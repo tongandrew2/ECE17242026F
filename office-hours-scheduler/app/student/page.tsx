@@ -7,11 +7,9 @@ import { GraduationCap, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide
 import LogoutButton from "@/components/ui/logout";
 import EnrollButton from "@/components/ui/customButtons/enrollButton";
 import UnenrollButton from "@/components/ui/customButtons/unenrollButton";
-import OfficeHourCardStudent from "@/components/ui/customCards/officeHourCardStudent";
-import BookingCardStudent from "@/components/ui/customCards/bookingCardStudent";
-import AvailableOfficeHours from "@/components/ui/availableOfficeHours";
+import OfficeHourSectionStudent from "@/components/ui/officeHourSectionStudent";
 import { getBookings, getAvailableOfficeHours, getEnrolledCourses, getUnenrolledCourses } from "@/src/lib/studentpage";
-
+export const instant = false;
 
 export default async function StudentPage() {
   const session = await auth.api.getSession({
@@ -133,54 +131,11 @@ export default async function StudentPage() {
           </div>
         </section>
         
-        {/* Upcoming bookings */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Upcoming Office Hours
-          </h2>
+        {/*Office hour section*/}
+        <OfficeHourSectionStudent upcomingBookings={upcomingBookings} availableOfficeHours={availableOfficeHours}/>
 
-          {upcomingBookings.length === 0 ? (
-            <Card>
-              <CardContent className="py-8 text-center text-slate-500">
-                You don't have any upcoming bookings.
-              </CardContent>
-            </Card>
-          ) : (
-            upcomingBookings.map((booking) => (
-                <BookingCardStudent key={booking.id} bookingId={booking.id} courseName={booking.officeHour.course.name} courseCode={booking.officeHour.course.code} start={booking.officeHour.start} end={booking.officeHour.end} capacity={booking.officeHour.capacity} booked={booking.officeHour._count.bookings}/>
-            ))
-          )}
-        </section>
 
-        {/* Available bookings */}
-        {/*use this component for sse imlementation
-        <AvailableOfficeHours initialOfficeHours={availableOfficeHours}/>*/}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Available Office Hours
-          </h2>
-          {availableOfficeHours.length === 0 ? (
-            <Card>
-               <CardContent className="py-8 text-center text-slate-500">
-                There are no available office hours to book.
-                </CardContent>
-            </Card>
-            ) : (
-          availableOfficeHours.map((officeHour) => (
-          <OfficeHourCardStudent
-            key={officeHour.id}
-            officeHourId={officeHour.id}
-            courseName={officeHour.course.name}
-            courseCode={officeHour.course.code}
-            start={officeHour.start}
-            end={officeHour.end}
-            capacity={officeHour.capacity}
-            booked={officeHour._count.bookings}
-          />
-            ))
-          )}
-          </section>
-
+        {/*Unenrolled courses sectiom*/}
         <section>
           <h2 className="text-xl font-semibold text-slate-900">
             Course Catalogue

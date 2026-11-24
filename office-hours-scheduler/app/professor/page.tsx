@@ -10,6 +10,7 @@ import CreateCourseButton from "@/components/ui/customButtons/createCourseButton
 import CreateOfficeHourButton from "@/components/ui/customButtons/createOfficeHourButton";
 import OfficeHourCardProfessor from "@/components/ui/customCards/officeHourCardProfessor";
 import { getCourses, getOfficeHours } from "@/src/lib/professorpage";
+export const instant = false;
 
 export default async function ProfessorPage() {
   const session = await auth.api.getSession({

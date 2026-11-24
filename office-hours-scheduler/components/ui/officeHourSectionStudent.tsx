@@ -11,7 +11,7 @@ type Props = {
   availableOfficeHours: AvailableOfficeHours;
 };
 
-export default function officeHourCardStudent({upcomingBookings, availableOfficeHours}: Props) {
+export default function OfficeHourSectionStudent({upcomingBookings, availableOfficeHours}: Props) {
   return (
         <>
         {/* Upcoming bookings */}
