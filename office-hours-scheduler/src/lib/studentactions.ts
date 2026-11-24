@@ -89,13 +89,12 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
    }
 
   const studentId = session.user.id;
-   
   const validKeys = attachments.every((file) =>
     file.fileKey.startsWith(`attachments/${studentId}/`)
   );
 
   if (!validKeys) {
-    return { error: "Invalid attachment key" };
+    return { booking: null, error: "Invalid attachment key" };
   }
 
 
@@ -116,14 +115,15 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
     });
 
     if(officeHour != null && bookingCount >= officeHour.capacity) {
-      return ({error: "Office hour is full"})
+      return ({booking: null, error: "Office hour is full"})
     }
     //end of preliminary check
+
     if(officeHour == null) {
-      return ({error: "Error finding office hour"})
+      return ({booking: null, error: "Error finding office hour"})
     }
 
-    await prisma.bookings.create({
+    const newBooking = await prisma.bookings.create({
       data: {
         officeHourId,
         studentID: studentId,
@@ -136,18 +136,29 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
           })),
         },
       },
+      include: {
+        officeHour: {
+          include: {
+            course: true,
+            _count: {
+              select: { bookings: true },
+            },
+          },
+        },
+      },
     });
 
+  const newBookingCount = await prisma.bookings.count({
+      where: { officeHourId },
+    });
 
-
-  broadcast({officeHourId, booked: bookingCount, capacity: officeHour.capacity});
-  } 
-
-  catch (error) {
-    return { error: "Error booking office hour" };
-  }
+  broadcast({officeHourId, booked: newBookingCount, capacity: officeHour.capacity});
   revalidatePath("/student");
-  return { error: null };
+  return {booking: newBooking, error: null };
+  } 
+  catch (error) {
+    return { booking: null, error: "Error booking office hour" };
+  }
 }
 
 

@@ -5,7 +5,9 @@ import { deleteR2Objects } from "@/src/lib/professoractions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";;
 import { Upload, File } from "lucide-react";
+import type { UpcomingBookings
 
+ } from "@/src/types/studentofficehour";
 type AttachmentInput = {
   fileName: string;
   fileKey: string;
@@ -13,7 +15,12 @@ type AttachmentInput = {
   size: number;
 };
 
-export default function BookButton({ officeHourId, booked, capacity/*, onBooked */ }: { officeHourId: string, capacity: number, booked: number/*, onBooked: () => void; */ }) {
+type Props = {
+  officeHourId: string,
+  onBooked: (booking: UpcomingBookings[number]) => void;
+}
+
+export default function BookButton({officeHourId, onBooked } : Props) {
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const fileInputReference = useRef<HTMLInputElement>(null);
@@ -46,12 +53,14 @@ export default function BookButton({ officeHourId, booked, capacity/*, onBooked 
       }
 
       const result = await bookOfficeHour(officeHourId, attachments);
-      if(result.error) {
-        setError(result.error);
+
+      if(result == null || result.error || !result.booking) {
+        setError(result?.error ?? "Booking failed");
         await deleteR2Objects(attachments.map((attachment) => attachment.fileKey));
         return;
       }
 
+      onBooked(result.booking);
       setError(null);
       setFiles([]);
       setOpen(false);

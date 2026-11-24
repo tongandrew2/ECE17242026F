@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Users } from "lucide-react";
 import BookButton from "@/components/ui/customButtons/bookButton";
-import { Prisma } from "@/src/generated/prisma/client";
+import type { UpcomingBookings } from "@/src/types/studentofficehour";
 import StartAndEndTime from "@/components/ui/startAndEndTime";
 
 type Props = {
@@ -14,9 +14,10 @@ type Props = {
   end: Date;
   capacity: number;
   booked: number;
+  onBooked: (booking: UpcomingBookings[number]) => void;
 };
 
-export default function OfficeHourCardStudent({officeHourId, courseName, courseCode, start, end, capacity, booked/*, onBooked*/}: Props) {
+export default function OfficeHourCardStudent({officeHourId, courseName, courseCode, start, end, capacity, booked, onBooked}: Props) {
   const remaining = capacity - booked;
 
   return (
@@ -64,7 +65,7 @@ export default function OfficeHourCardStudent({officeHourId, courseName, courseC
         </div>
 
         <div className="ml-auto flex flex-row items-end gap-3">
-        <BookButton officeHourId={officeHourId} booked={booked} capacity={capacity} /*onBooked={onBooked}*//>
+        <BookButton officeHourId={officeHourId} onBooked={onBooked}/>
         </div>
       </CardContent>
     </Card>
