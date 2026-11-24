@@ -49,8 +49,13 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
     };
   }, []);
 
-  //upon making a booking: update the two state arrays accordingly
-  //write a handlechange function whenever a booking changes
+  
+  function handleCreated(newOfficeHour: OfficeHours[number]) {
+    setCurrentOfficeHours(previous => [
+      ...previous,
+      newOfficeHour
+    ]);
+  }
 
   return (
         <section className="space-y-4">
@@ -58,7 +63,7 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
             <h2 className="text-xl font-semibold text-slate-900">
               Upcoming Office Hours
             </h2>
-            <CreateOfficeHourButton courses={courses}/>
+            <CreateOfficeHourButton courses={courses} onCreated={handleCreated}/>
           </div>
 
           {currentOfficeHours.length === 0 ? (

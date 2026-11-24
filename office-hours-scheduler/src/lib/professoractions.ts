@@ -168,10 +168,10 @@ export async function createOfficeHour(formData: FormData) {
    //type validation for prisma
 
   if (typeof courseId !== "string" || !courseId) {
-    return {error: "Please select a course."}
+    return {officeHour: null, error: "Please select a course."}
   }
   if (typeof start !== "string" || typeof end !== "string" || typeof capacity !== "string") {
-    return {Error: "Invalid form data"};
+    return {officeHour: null, error: "Invalid form data"};
   }
 
   const startDate = new Date(start);
@@ -179,37 +179,52 @@ export async function createOfficeHour(formData: FormData) {
 
 
   if(startDate.getTime() < now.getTime()) {
-    return {error: "Start time must be later than current time."}
+    return {officeHour: null, error: "Start time must be later than current time."}
   }
   const endDate = new Date(end);
   if(startDate.getTime() > endDate.getTime()) {
-    return {error: "Start time must be earlier than end time."}
+    return {officeHour: null, error: "Start time must be earlier than end time."}
   }
 
   if(Number(capacity) < 1) {
-    return {error : "Capacity must be at least 1."}
+    return {officeHour: null, error : "Capacity must be at least 1."}
   }
   
   try {
-    await prisma.officeHour.create({
+    const result = await prisma.officeHour.create({
       data: {
         courseId: courseId,
         start: startDate,
         end: endDate,
         capacity: Number(capacity)
       },
+      include: {
+        course: true,
+        _count: {
+          select: {
+            bookings: true
+          }
+        },
+        bookings: {
+          include: {
+            student: true,
+            attachments: true
+          }
+        }
+      }
     });
+    revalidatePath("/professor");
+    
+    return {officeHour: result, error: null};
   } catch (error) {
     if (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002"
   ) {
-    return { error: "You already have an office hour at this time." };
+    return {officeHour: null, error: "You already have an office hour at this time." };
   }
-    return { error: "Error creating office hour" };
+    return {officeHour: null, error: "Error creating office hour" };
   }
-  revalidatePath("/professor");
-  return { error: null };
 }
 
 

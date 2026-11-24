@@ -7,6 +7,7 @@ import { Dialog, DialogDescription, DialogTrigger, DialogHeader, DialogContent, 
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { OfficeHours } from "@/src/types/professorofficehour";
 
 type Props = {
   courses: {
@@ -14,10 +15,11 @@ type Props = {
     code: string;
     name: string;
     professorId: string;
-  }[];
+  }[],
+  onCreated: (officeHour: OfficeHours[number]) => void;
 };
 
-export default function CreateOfficeHourButton({courses} : Props) {
+export default function CreateOfficeHourButton({courses, onCreated} : Props) {
 
   const [isPending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -31,11 +33,13 @@ export default function CreateOfficeHourButton({courses} : Props) {
     startTransition(async () => {
       const result = await createOfficeHour(formData); //change to createofficehour
 
-      if(!result.error) {
-        setOpen(false);
-      }
-      else {
+      if(!result.officeHour || result.error) {
         setError(result.error);
+      }
+      
+      else {
+        setOpen(false);
+        onCreated(result.officeHour);
       }
     });
   }

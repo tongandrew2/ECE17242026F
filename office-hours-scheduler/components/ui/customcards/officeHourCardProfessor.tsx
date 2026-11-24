@@ -63,7 +63,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
     }
 
     fetchLatestBookings();
-  }, [open, id]);
+  }, [open]);
 
 
   async function handleDownload(attachmentId: string, fileKey: string, fileName: string) {
