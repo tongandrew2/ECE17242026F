@@ -26,29 +26,34 @@ export default async function StudentPage() {
   if (session.user.role !== "STUDENT") {
     redirect("/login");
   }
+  const [bookingsObject, coursesObject, unenrolledCoursesObject, availableOfficeHoursObject] = await Promise.all([
+    getBookings(session.user.id),
+    getEnrolledCourses(session.user.id),
+    getUnenrolledCourses(session.user.id),
+    getAvailableOfficeHours(session.user.id),
+  ]);
 
-  const bookingsObject = await getBookings(session.user.id);
-  //implement proper error handling
-  if(bookingsObject.error) {
-    console.log(bookingsObject.error);
+  if (bookingsObject.error) {
+    console.error("Bookings:", bookingsObject.error);
   }
 
-  const coursesObject = await getEnrolledCourses(session.user.id);
-  if(coursesObject.error) {
-    console.log(coursesObject.error);
+  if (coursesObject.error) {
+    console.error("Enrolled courses:", coursesObject.error);
   }
+
+  if (unenrolledCoursesObject.error) {
+    console.error("Unenrolled courses:", unenrolledCoursesObject.error);
+  }
+
+  if (availableOfficeHoursObject.error) {
+    console.error("Available office hours:", availableOfficeHoursObject.error);
+  }
+
   const courses = coursesObject.courses;
-
-  const unenrolledCoursesObject = await getUnenrolledCourses(session.user.id);
   const unenrolledCourses = unenrolledCoursesObject.unenrolledCourses;
-
-  const upcomingBookingsObject = await getBookings(session.user.id);
-  const upcomingBookings = upcomingBookingsObject.bookings;
-
-  const availableOfficeHoursObject = await getAvailableOfficeHours(session.user.id);
+  const upcomingBookings = bookingsObject.bookings;
   const availableOfficeHours = availableOfficeHoursObject.availableOfficeHours;
 
-  console.log(upcomingBookings.length);
   return (
     <main className="min-h-screen bg-slate-50">
       {/* Header */}
@@ -87,6 +92,15 @@ export default async function StudentPage() {
             My Courses
           </h2>
 
+          {coursesObject.error ? (
+            <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              Failed to load your courses. Please try again later.
+            </p>
+          ) : courses.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              You aren't enrolled in any courses yet.
+            </p>
+          ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((course) => (
               <Card key={course.code}>
@@ -100,17 +114,38 @@ export default async function StudentPage() {
               </Card>
             ))}
           </div>
+          )}
         </section>
         
-        {/*Office hour section*/}
-        <OfficeHourSectionStudent upcomingBookings={upcomingBookings} availableOfficeHours={availableOfficeHours}/>
 
+        <h2 className="text-xl font-semibold text-slate-900">
+            Upcoming Office Hours
+          </h2>
+        {bookingsObject.error ? (
+          <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            Failed to load your bookings. Please try again later.
+          </p>
+          ) : (
+        
+        <OfficeHourSectionStudent upcomingBookings={upcomingBookings} availableOfficeHours={availableOfficeHours}/>
+          )}
 
         {/*Unenrolled courses sectiom*/}
         <section>
+
           <h2 className="text-xl font-semibold text-slate-900">
             Course Catalogue
           </h2>
+          
+          {unenrolledCoursesObject.error ? (
+            <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              Failed to load course catalog. Please try again later.
+            </p>
+          ) : unenrolledCourses.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              There are no courses available for enrollent.
+            </p>
+          ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {unenrolledCourses.map((course) => (
               <Card key={course.code}>
@@ -124,6 +159,7 @@ export default async function StudentPage() {
               </Card>
             ))}
           </div>
+          )}
         </section>
         
       </div>

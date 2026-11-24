@@ -34,13 +34,13 @@ export default async function ProfessorPage() {
   const coursesObject = await getCourses(session.user.id);
   //implement proper error handling
   if(coursesObject.error) {
-    console.log(coursesObject.error);
+    console.error("Courses: ", coursesObject.error);
   }
-
   const officeHoursObject = await getOfficeHours(session.user.id);
   if(officeHoursObject.error) {
-    console.log(coursesObject.error);
+    console.error("Office hours: ", officeHoursObject.error);
   }
+
   const courses = coursesObject.courses;
   const officeHours = officeHoursObject.officeHours;
 
@@ -86,6 +86,15 @@ export default async function ProfessorPage() {
 
           <CreateCourseButton />
           </div>
+          {coursesObject.error ? (
+            <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              Failed to load your courses. Please try again later.
+            </p>
+          ) : courses.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              You are not teaching any courses.
+            </p>
+          ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((course) => (
               <Card key={course.code}>
@@ -99,11 +108,22 @@ export default async function ProfessorPage() {
               </Card>
             ))}
           </div>
+          )}
         </section>
 
         {/* Upcoming bookings */}
+        <h2 className="text-xl font-semibold text-slate-900">
+            Upcoming Office Hours
+          </h2>
+        {officeHoursObject.error ? (
+            <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              Failed to load your office hours. Please try again later.
+            </p>
+          ) : (
         <OfficeHourSectionProfessor officeHours={officeHours} courses={courses}/>
+          )}
       </div>
+      
     </main>
   );
 }

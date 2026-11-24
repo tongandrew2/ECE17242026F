@@ -95,10 +95,6 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
         <>
         {/* Upcoming bookings */}
         <section className="space-y-4">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Upcoming Office Hours
-          </h2>
-
           {currentBookings.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center text-slate-500">
