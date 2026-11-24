@@ -2,9 +2,6 @@
 import { headers } from "next/headers";
 import { auth } from "@/src/lib/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/src/lib/prisma";
-import { Button } from "@/components/ui/button";
-export const instant = false;
 import { Card, CardContent, CardHeader, CardTitle, CardDescription} from "@/components/ui/card";
 import { GraduationCap, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";

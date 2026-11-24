@@ -2,71 +2,14 @@
 import { headers } from "next/headers";
 import { auth } from "@/src/lib/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/src/lib/prisma";
-import { Button } from "@/components/ui/button";
-
-export const instant = false;
 import { Card, CardContent, CardHeader, CardTitle, CardDescription} from "@/components/ui/card";
-import { BriefcaseBusiness, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
 import DeleteCourseButton from "@/components/ui/customButtons/deleteCourseButton";
 import CreateCourseButton from "@/components/ui/customButtons/createCourseButton";
 import CreateOfficeHourButton from "@/components/ui/customButtons/createOfficeHourButton";
 import OfficeHourCardProfessor from "@/components/ui/customCards/officeHourCardProfessor";
-
-async function getCourses(professorId: string) 
-{
-  try {
-    const courses = await prisma.course.findMany({
-      where: {
-        professorId: professorId
-      }
-    });
-
-    return { courses, error: null };
-  } 
-  catch (error) {
-    console.error("Error loading enrolled courses:", error);
-    return { courses: [], error: error };
-  }
-}
-
-async function getOfficeHours(professorId: string) {
-  try {
-    const officeHours = await prisma.officeHour.findMany({
-      where: {
-        course : {
-          professorId: professorId,
-        },
-        start: {
-          gte: new Date()
-        }
-      },
-      include : {
-        course: true,
-        _count: {
-          select : {
-            bookings: true
-          },
-        },
-        bookings: {
-          include: {
-            student: true,
-            attachments: true
-          }
-        }
-      },
-    });
-
-  return { officeHours, error: null };
-  } 
-  catch {
-    return { officeHours: [], error: "Error loading office hours" };
-    } 
-  }
-
-
-
+import { getCourses, getOfficeHours } from "@/src/lib/professorpage";
 
 export default async function ProfessorPage() {
   const session = await auth.api.getSession({
