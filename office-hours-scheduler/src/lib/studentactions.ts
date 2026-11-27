@@ -234,13 +234,14 @@ export async function createUploadUrl(fileName: string, contentType: string, siz
       headers: await headers(),
       });
     if(!session || session.user.role != "STUDENT") {
-      throw new Error("Unauthorized enrollment attempt.");
+      throw new Error("Unauthorized download attempt.");
       }
 
     const studentId = session.user.id;
 
     const allowedTypes = ["application/pdf", "image/png", "image/jpeg"];
     const maxFileSize = 10 * 1024 * 1024;
+
     if(!allowedTypes.includes(contentType)) {
       return {url: null, key: null, error: "Unsupported content type"}
     }
@@ -270,29 +271,3 @@ export async function createUploadUrl(fileName: string, contentType: string, siz
   }
 }
 
-export async function uploadFile(file: File) {
-  try {
-    const result = await createUploadUrl(
-      file.name,
-      file.type,
-      file.size
-    );
-
-    if (!result.url || !result.key) {
-      return result;
-    }
-
-
-    const response = await fetch(result.url, {
-      method: "PUT",
-      headers: {
-        "Content-Type": file.type,
-      },
-      body: file,
-    });
-    return result;
-  }
-  catch (error) {
-    return {url: null, key: null, error: "File upload failure"};
-  }
-}

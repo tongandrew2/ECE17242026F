@@ -1,6 +1,6 @@
 "use client";
 import { useTransition, useRef, useState} from "react";
-import { bookOfficeHour, uploadFile } from "@/src/lib/studentactions";
+import { bookOfficeHour, createUploadUrl} from "@/src/lib/studentactions";
 import { deleteR2Objects } from "@/src/lib/professoractions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";;
@@ -65,6 +65,40 @@ export default function BookButton({officeHourId, remaining, onBooked } : Props)
       setFiles([]);
       setOpen(false);
     });
+  }
+
+  async function uploadFile(file: File) {
+    try {
+      const result = await createUploadUrl(
+        file.name,
+        file.type,
+        file.size
+      );
+
+      if (!result.url || !result.key) {
+        return result;
+      }
+
+
+      const response = await fetch(result.url, {
+        method: "PUT",
+        headers: {
+          "Content-Type": file.type,
+        },
+        body: file,
+      });
+      if (!response.ok) {
+        return {
+          url: null,
+          key: null,
+          error: "Failed to upload file to R2"
+        };
+      }
+      return result;
+    }
+    catch (error) {
+      return {url: null, key: null, error: "File upload failure"};
+    }
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {

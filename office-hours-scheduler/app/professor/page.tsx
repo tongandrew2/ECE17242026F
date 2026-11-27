@@ -112,9 +112,6 @@ export default async function ProfessorPage() {
         </section>
 
         {/* Upcoming bookings */}
-        <h2 className="text-xl font-semibold text-slate-900">
-            Upcoming Office Hours
-          </h2>
         {officeHoursObject.error ? (
             <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               Failed to load your office hours. Please try again later.
