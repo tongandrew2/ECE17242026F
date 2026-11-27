@@ -65,7 +65,7 @@ export default function OfficeHourCardStudent({officeHourId, courseName, courseC
         </div>
 
         <div className="ml-auto flex flex-row items-end gap-3">
-        <BookButton officeHourId={officeHourId} remaining={remaining} onBooked={onBooked}/>
+        <BookButton officeHourId={officeHourId} start={start} end={end} courseCode={courseCode} remaining={remaining} onBooked={onBooked}/>
         </div>
       </CardContent>
     </Card>

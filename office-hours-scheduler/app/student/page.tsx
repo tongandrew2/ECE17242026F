@@ -16,7 +16,6 @@ export default async function StudentPage() {
     headers: await headers(),
   });
 
-
   // Authentication check
   if (!session) {
     redirect("/login");

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";;
 import { Upload, File } from "lucide-react";
 import type { UpcomingBookings } from "@/src/types/studentofficehour";
+import StartAndEndTime from "@/components/ui/startAndEndTime";
 
 type AttachmentInput = {
   fileName: string;
@@ -16,11 +17,14 @@ type AttachmentInput = {
 
 type Props = {
   officeHourId: string,
+  courseCode: string,
+  start: Date,
+  end: Date,
   remaining: number,
   onBooked: (booking: UpcomingBookings[number]) => void;
 }
 
-export default function BookButton({officeHourId, remaining, onBooked } : Props) {
+export default function BookButton({officeHourId, courseCode, start, end, remaining, onBooked } : Props) {
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const fileInputReference = useRef<HTMLInputElement>(null);
@@ -87,6 +91,7 @@ export default function BookButton({officeHourId, remaining, onBooked } : Props)
         },
         body: file,
       });
+
       if (!response.ok) {
         return {
           url: null,
@@ -132,13 +137,14 @@ export default function BookButton({officeHourId, remaining, onBooked } : Props)
           <DialogTitle>Booking Confirmation</DialogTitle>
 
           <DialogDescription>
-            Book the office hour for (add the course name to function arguments)?
+            Book the office hour for {courseCode}?
           </DialogDescription>
 
         </DialogHeader>
 
+        <StartAndEndTime start={start} end={end}/>
 
-        Upload files below for reference during the office hour.
+        Upload files below for reference during the office hour:
         <input type="file" multiple ref={fileInputReference} onChange={handleFileChange} className="hidden"/>
         
         <Button onClick={() => fileInputReference.current?.click()}>
