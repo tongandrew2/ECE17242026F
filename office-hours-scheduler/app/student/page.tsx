@@ -126,7 +126,7 @@ export default async function StudentPage() {
           </p>
           ) : (
         
-        <OfficeHourSectionStudent upcomingBookings={upcomingBookings} availableOfficeHours={availableOfficeHours}/>
+        <OfficeHourSectionStudent upcomingBookings={upcomingBookings} availableOfficeHours={availableOfficeHours} enrolledCourses={courses}/>
           )}
 
         {/*Unenrolled courses sectiom*/}

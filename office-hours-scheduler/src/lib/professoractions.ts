@@ -9,6 +9,7 @@ import { Prisma } from "@/src/generated/prisma/client";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { broadcast } from "./event-emitter";
 
 export async function createCourse(formData: FormData) {
 
@@ -213,6 +214,9 @@ export async function createOfficeHour(formData: FormData) {
         }
       }
     });
+    broadcast({type: "office-hour-created", officeHourId: result.id});
+
+
     revalidatePath("/professor");
     
     return {officeHour: result, error: null};
@@ -269,6 +273,8 @@ export async function deleteOfficeHour(officeHourId: string) {
          id: officeHourId
          }
       });
+
+    broadcast({type: "office-hour-deleted", officeHourId: officeHourId});
 
   } 
 

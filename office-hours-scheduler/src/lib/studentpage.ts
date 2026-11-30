@@ -1,5 +1,6 @@
 
 import { prisma } from "@/src/lib/prisma";
+import { AvailableOfficeHours } from "../types/studentofficehour";
 
 export async function getBookings(studentId: string) {
   try {
@@ -35,7 +36,12 @@ export async function getBookings(studentId: string) {
 }
 
 
-export async function getAvailableOfficeHours(studentId: string) {
+type GetAvailableOfficeHoursResult = {
+  availableOfficeHours: AvailableOfficeHours;
+  error: unknown | null;
+};
+
+export async function getAvailableOfficeHours(studentId: string): Promise<GetAvailableOfficeHoursResult> {
   try {
     const availableOfficeHours = await prisma.officeHour.findMany({
       where: {
@@ -68,7 +74,7 @@ export async function getAvailableOfficeHours(studentId: string) {
   return { availableOfficeHours, error: null };
   } 
   catch {
-    return { availableOfficeHours: [], error: "Error loading office hours" };
+    return { availableOfficeHours: [] as AvailableOfficeHours, error: "Error loading office hours" };
     } 
   }
 

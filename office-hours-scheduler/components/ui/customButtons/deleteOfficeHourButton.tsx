@@ -8,9 +8,10 @@ type Props = {
   officeHourId: string;
   courseCode: string;
   startTime: Date;
+  onDelete: (officeHourId: string) => void;
 };
 
-export default function DeleteOfficeHourButton({officeHourId, courseCode, startTime}: Props) {
+export default function DeleteOfficeHourButton({officeHourId, courseCode, startTime, onDelete}: Props) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -23,6 +24,8 @@ export default function DeleteOfficeHourButton({officeHourId, courseCode, startT
 
       if (!result.error) {
         setOpen(false);
+        onDelete(officeHourId);
+
       } else {
         setError(result.error);
       }

@@ -20,23 +20,25 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
     const source = new EventSource("/api/events");
 
     //When a booking is broadcasted: remake the currentOfficeHours object to update the remaining capacity of the relevant office hour
-    source.onmessage = (event) => {
+    source.onmessage = async (event) => {
       const data: OfficeHourEvent = JSON.parse(event.data);
+      switch(data.type) {
+        case "office-hour-updated": {
+          setCurrentOfficeHours(previous =>
+            previous.map(officeHour =>
+              officeHour.id === data.officeHourId
+                ? {
+                    ...officeHour,
+                    _count: {
+                      bookings: data.booked
+                    }
+                  }
+                : officeHour
+            )
+          );
+        }        
+      }
 
-      setCurrentOfficeHours(previous =>
-        previous.map(officeHour =>
-          officeHour.id === data.officeHourId
-            ? {
-                ...officeHour,
-                capacity: data.capacity,
-                _count: {
-                  ...officeHour._count,
-                  bookings: data.booked
-                }
-              }
-            : officeHour
-        )
-      );
      
     };
 
@@ -49,7 +51,6 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
     };
   }, []);
 
-  
   function handleCreated(newOfficeHour: OfficeHours[number]) {
     setCurrentOfficeHours(previous => [
       ...previous,
@@ -57,6 +58,11 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
     ]);
   }
 
+  async function handleDeleted(officeHourId: string) {
+    setCurrentOfficeHours((previous) =>
+      previous.filter((officeHour) => officeHour.id !== officeHourId)
+  );
+}
   return (
         <section className="space-y-4">
           <div className="flex justify-between">
@@ -74,7 +80,7 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
             </Card>
           ) : (
             currentOfficeHours.map((officeHour) => (
-              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings} bookings={officeHour.bookings}/>
+              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings} bookings={officeHour.bookings} onDelete={handleDeleted}/>
             ))
           )}
         </section>

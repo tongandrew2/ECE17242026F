@@ -154,7 +154,7 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
     });
 
     
-  broadcast({officeHourId, booked: newBookingCount, capacity: officeHour.capacity});
+  broadcast({type: "office-hour-updated", officeHourId, booked: newBookingCount, capacity: officeHour.capacity});
   revalidatePath("/student");
   return {booking: newBooking, error: null };
   } 
@@ -219,7 +219,7 @@ export async function unbookOfficeHour(bookingId: string) {
     });
 
 
-    broadcast({officeHourId, booked: newBookingCount, capacity: booking.officeHour.capacity});
+    broadcast({type: "office-hour-updated", officeHourId, booked: newBookingCount, capacity: booking.officeHour.capacity});
     revalidatePath("/student");
     return {booked: newBookingCount, error: null}
   } 
@@ -271,3 +271,31 @@ export async function createUploadUrl(fileName: string, contentType: string, siz
   }
 }
 
+
+export async function getAvailableOfficeHour(officeHourId: string) {
+  try {
+    const officeHour = await prisma.officeHour.findUnique({
+      where: {
+        id: officeHourId,
+      },
+      include: {
+         course: true,
+          _count: {
+            select : {
+              bookings: true
+            }
+          }
+      }
+    });
+
+    return {
+      officeHour,
+      error: null,
+    };
+  } catch (error) {
+    return {
+      officeHour: null,
+      error: "Error retrieving office hour",
+    };
+  }
+}

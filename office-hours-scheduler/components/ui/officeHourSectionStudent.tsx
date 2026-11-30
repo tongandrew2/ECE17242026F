@@ -3,55 +3,77 @@ import { useEffect, useState } from "react";
 import OfficeHourCardStudent from "@/components/ui/customCards/officeHourCardStudent";
 import BookingCardStudent from "@/components/ui/customCards/bookingCardStudent";
 import { Card, CardContent} from "@/components/ui/card";
-
-import type { UpcomingBookings, AvailableOfficeHours} from "@/src/types/studentofficehour";
+import { getAvailableOfficeHour } from "@/src/lib/studentactions";
+import type { UpcomingBookings, AvailableOfficeHours, EnrolledCourses} from "@/src/types/studentofficehour";
 import type { OfficeHourEvent } from "@/src/lib/event-emitter";
 type Props = {
   upcomingBookings: UpcomingBookings;
   availableOfficeHours: AvailableOfficeHours;
+  enrolledCourses: EnrolledCourses
 };
 
-export default function OfficeHourSectionStudent({upcomingBookings, availableOfficeHours}: Props) {
-  const [currentBookings, setCurrentBookings] = useState(upcomingBookings);
-  const [currentOfficeHours, setCurrentOfficeHours] = useState(availableOfficeHours);
+export default function OfficeHourSectionStudent({upcomingBookings, availableOfficeHours, enrolledCourses}: Props) {
+  const [currentBookings, setCurrentBookings] = useState<UpcomingBookings>(upcomingBookings);
+  const [currentOfficeHours, setCurrentOfficeHours] = useState<AvailableOfficeHours>(availableOfficeHours);
 
   useEffect(() => {
     const source = new EventSource("/api/events");
 
     //When a booking is broadcasted: remake the currentOfficeHours object to update the remaining capacity of the relevant office hour
-    source.onmessage = (event) => {
+    source.onmessage = async (event) => {
       const data: OfficeHourEvent = JSON.parse(event.data);
+      switch(data.type) {
 
-      setCurrentOfficeHours(previous =>
-        previous.map(officeHour =>
-          officeHour.id === data.officeHourId
-            ? {
-                ...officeHour,
-                _count: {
-                  bookings: data.booked
-                }
-              }
-            : officeHour
-        )
-      );
+        case "office-hour-updated": {
+          setCurrentOfficeHours(previous =>
+            previous.map(officeHour =>
+              officeHour.id === data.officeHourId
+                ? {
+                    ...officeHour,
+                    _count: {
+                      bookings: data.booked
+                    }
+                  }
+                : officeHour
+            )
+          );
 
-       setCurrentBookings(previous =>
-        previous.map(booking =>
-          booking.officeHourId === data.officeHourId
-            ? {
-                ...booking, 
-                  officeHour: {
-                    ...booking.officeHour,
-                      _count : {
-                        bookings: data.booked
+          setCurrentBookings(previous =>
+            previous.map(booking =>
+              booking.officeHourId === data.officeHourId
+                ? {
+                    ...booking, 
+                      officeHour: {
+                        ...booking.officeHour,
+                          _count : {
+                            bookings: data.booked
+                          }
                       }
                   }
-              }
-            : booking
-        )
-      );
-     
-    };
+                : booking
+            )
+          );
+        }
+
+        case "office-hour-created" : {
+          const result = await getAvailableOfficeHour(data.officeHourId);
+
+          if (!result.officeHour) break;
+          const newOfficeHour = result.officeHour;
+
+          const isEnrolled = enrolledCourses.some((course) => course.id === newOfficeHour.courseId);
+          
+          if(!isEnrolled) break;
+          setCurrentOfficeHours((previous) => [...previous, newOfficeHour]);
+
+          }
+
+        case "office-hour-deleted" : {
+          setCurrentOfficeHours((previous) => previous.filter((officeHour) => officeHour.id !== data.officeHourId))
+          setCurrentBookings((previous) => previous.filter((bookings) => bookings.officeHour.id !== data.officeHourId))
+          }
+        }
+      }
 
     source.onerror = (error) => {
       console.error("SSE connection error:", error);

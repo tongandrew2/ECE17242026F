@@ -29,9 +29,10 @@ type Props = {
   capacity: number;
   booked: number;
   bookings: OfficeHourWithBookings["bookings"];
+  onDelete: (officeHourId : string) => void;
 };
 
-export default function OfficeHourCardProfessor({id, courseName, courseCode, start, end, capacity, booked, bookings}: Props) {
+export default function OfficeHourCardProfessor({id, courseName, courseCode, start, end, capacity, booked, bookings, onDelete}: Props) {
   const remaining = capacity - booked;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +127,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
         </div>
 
         <div className="ml-auto flex flex-row items-end gap-3" onClick={(e)=> e.stopPropagation()}>
-        <DeleteOfficeHourButton officeHourId={id} courseCode={courseCode} startTime={start}/>
+        <DeleteOfficeHourButton officeHourId={id} courseCode={courseCode} startTime={start} onDelete={onDelete}/>
         </div>
       </CardContent>
     </Card>

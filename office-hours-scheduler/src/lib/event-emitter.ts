@@ -1,8 +1,19 @@
-export type OfficeHourEvent = {
-    officeHourId: string;
-    booked: number;
-    capacity: number;
-};
+export type OfficeHourEvent =
+  | {
+      type: "office-hour-created";
+      officeHourId: string;
+    }
+  | {
+      type: "office-hour-updated";
+      officeHourId: string;
+      booked: number;
+      capacity: number;
+    }
+  | {
+      type: "office-hour-deleted";
+      officeHourId: string;
+    };
+
 
 const globalForEvents = globalThis as typeof globalThis & {
   clients?: Set<ReadableStreamDefaultController<string>>;
