@@ -35,8 +35,8 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
                     }
                   }
                 : officeHour
-            )
-          );
+              )
+            );
 
           setCurrentBookings(previous =>
             previous.map(booking =>
@@ -51,9 +51,10 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
                       }
                   }
                 : booking
-            )
-          );
-        }
+              )
+            );
+          break;
+          }
 
         case "office-hour-created" : {
           const result = await getAvailableOfficeHour(data.officeHourId);
@@ -65,12 +66,13 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
           
           if(!isEnrolled) break;
           setCurrentOfficeHours((previous) => [...previous, newOfficeHour]);
-
+          break;
           }
 
         case "office-hour-deleted" : {
           setCurrentOfficeHours((previous) => previous.filter((officeHour) => officeHour.id !== data.officeHourId))
           setCurrentBookings((previous) => previous.filter((bookings) => bookings.officeHour.id !== data.officeHourId))
+          break;
           }
         }
       }
