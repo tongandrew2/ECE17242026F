@@ -70,6 +70,7 @@ export async function deleteCourse(courseId: string) {
       select: {
         officeHours: {
           select: {
+            id: true,
             bookings: {
               select: {
                 attachments: {
@@ -88,22 +89,24 @@ export async function deleteCourse(courseId: string) {
       return {error: "Course not found."}
     }
 
+    
     const fileKeys = course.officeHours.flatMap((officeHour) => officeHour.bookings.flatMap((booking) => booking.attachments.map(attachment => attachment.fileKey)));
-
-
+    await deleteR2Objects(fileKeys);
     await prisma.course.delete({
       where: {
         id: courseId
       },
     });
 
-    await deleteR2Objects(fileKeys);
+    for (const officeHour of course.officeHours) {
+      broadcast({type: "office-hour-deleted", officeHourId: officeHour.id});
+    }
     
+    return { error: null };
+
   } catch (error) {
     return { error: "Error deleting course" };
   }
-  revalidatePath("/professor");
-  return { error: null };
 }
 
 

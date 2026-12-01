@@ -31,7 +31,7 @@ export default function CreateOfficeHourButton({courses, onCreated} : Props) {
   function handleCreate(formData: FormData) {
     setError(null);
     startTransition(async () => {
-      const result = await createOfficeHour(formData); //change to createofficehour
+      const result = await createOfficeHour(formData);
 
       if(!result.officeHour || result.error) {
         setError(result.error);

@@ -49,7 +49,7 @@ export default function CreateCourseButton() {
 
               {error && <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               
-              <DialogFooter>
+              <DialogFooter className="mt-4">
                 <Button type="submit">Create Course</Button>
                 
               </DialogFooter>

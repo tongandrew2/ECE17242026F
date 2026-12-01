@@ -51,6 +51,12 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
     };
   }, []);
 
+  //Extra useeffect block to handle live updates for course deletion
+  useEffect(() => {
+    setCurrentOfficeHours(officeHours);
+  }, [officeHours]);
+
+
   function handleCreated(newOfficeHour: OfficeHours[number]) {
     setCurrentOfficeHours(previous => [
       ...previous,

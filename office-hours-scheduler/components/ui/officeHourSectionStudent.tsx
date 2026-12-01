@@ -86,7 +86,7 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
     };
   }, []);
 
-  //Extra useEffect block to handle course enrollment/unenrollment
+  //Extra useEffect block to handle live updates for course enrollment/unenrollment
   useEffect(() => {
     setCurrentOfficeHours(availableOfficeHours);
     setCurrentBookings(upcomingBookings);

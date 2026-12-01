@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useState, useTransition} from "react";
+import { useRouter } from "next/navigation";
 import { deleteCourse } from "@/src/lib/professoractions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter} from "@/components/ui/dialog";
@@ -14,7 +15,7 @@ export default function DeleteCourseButton({courseId, courseName,courseCode}: Pr
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-
+  const router = useRouter();
   function handleDelete() {
     setError(null);
 
@@ -23,6 +24,8 @@ export default function DeleteCourseButton({courseId, courseName,courseCode}: Pr
 
       if (!result.error) {
         setOpen(false);
+        router.refresh();
+
       } else {
         setError(result.error);
       }
@@ -54,7 +57,6 @@ export default function DeleteCourseButton({courseId, courseName,courseCode}: Pr
           <li>All student enrolments</li>
           <li>All associated office hours</li>
           <li>All bookings for those office hours</li>
-          <li>All associated waitlist entries</li>
         </ul>
 
         <p className="text-sm font-medium text-destructive">
