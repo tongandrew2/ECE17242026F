@@ -4,16 +4,13 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { prisma } from "./prisma";
 import { auth }  from "@/src/lib/auth";
-import { off } from "process";
 import { broadcast } from "@/src/lib/event-emitter";
-import type { OfficeHourEvent } from "./event-emitter";
-import { teeStream } from "next/dist/server/app-render/stream-ops";
-import { ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { r2 } from "@/src/lib/r2";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "crypto";
+import { Prisma } from "@/src/generated/prisma/client";
 
 type UploadUrlResult = {
   url: string | null;
@@ -29,10 +26,10 @@ type AttachmentInput = {
 };
 
 export async function enrollInCourse(courseId: string) {
-
    const session = await auth.api.getSession({
       headers: await headers(),
     });
+    
    if(!session || session.user.role != "STUDENT") {
       throw new Error("Unauthorized enrollment attempt.");
    }
@@ -46,9 +43,25 @@ export async function enrollInCourse(courseId: string) {
       },
     });
     return { error: null };
-  } catch (error) {
-    return { error: "Error enrolling in course" };
-  }
+  } 
+  catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      switch (error.code) {
+        case "P2002":
+          return { error: "Already enrolled in this course." };
+
+        case "P2003":
+          return { error: "Course does not exist." };
+
+        default:
+          console.error("Prisma error:", error);
+          return { error: "Database error while enrolling." };
+      }
+    }
+
+      console.error("Unexpected error:", error);
+      return { error: "An unexpected error occurred while enrolling." };
+    }
 }
 
 export async function unenrollFromCourse(courseId: string) {
@@ -73,7 +86,6 @@ export async function unenrollFromCourse(courseId: string) {
         }
       });
 
-    console.log("Bookings found:", bookings);
     // Remove each booking and its R2 attachments
     for (const booking of bookings) {
       const result = await unbookOfficeHour(booking.id);
@@ -95,9 +107,25 @@ export async function unenrollFromCourse(courseId: string) {
   revalidatePath("/");
 
   return { error: null };
-  } catch (error) {
-    return { error: "Error unenrolling from course" };
   }
+  catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      switch (error.code) {
+        case "P2025":
+          return { error: "Not enrolled in this course." };
+
+        case "P2003":
+          return { error: "Course does not exist." };
+
+        default:
+          console.error("Prisma error:", error);
+          return { error: "Database error while unenrolling." };
+      }
+    }
+
+      console.error("Unexpected error:", error);
+      return { error: "An unexpected error occurred while unrolling." };
+    }
 }
 
 export async function bookOfficeHour(officeHourId: string, attachments: AttachmentInput[]) {
@@ -180,8 +208,23 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
   return {booking: newBooking, error: null };
   } 
   catch (error) {
-    return { booking: null, error: "Error booking office hour" };
-  }
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      switch (error.code) {
+        case "P2002":
+          return { error: "You are already booked in this office hour." };
+
+        case "P2003":
+          return { error: "Office hour or student does not exist." };
+
+        default:
+          console.error("Prisma error:", error);
+          return { error: "Database error while booking." };
+      }
+    }
+
+      console.error("Unexpected error:", error);
+      return { error: "An unexpected error occurred while booking." };
+    }
 }
 
 
@@ -214,7 +257,7 @@ export async function unbookOfficeHour(bookingId: string) {
     });
 
     if (!booking) {
-      return {booked: null, error: "Booking not found" };
+      return {booked: null, error: "Booking not found." };
       }
 
     for (const attachment of booking.attachments) {
@@ -245,8 +288,21 @@ export async function unbookOfficeHour(bookingId: string) {
     return {booked: newBookingCount, error: null}
   } 
   catch (error) {
-    return {booked: null, error: "Error unbooking office hour" };
-  }
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      switch (error.code) {
+        //no need for p2025 here since !booking is checked earlier
+        case "P2003":
+          return { error: "Course does not exist." };
+
+        default:
+          console.error("Prisma error:", error);
+          return { error: "Database error while unbooking." };
+      }
+    }
+
+      console.error("Unexpected error:", error);
+      return { error: "An unexpected error occurred while unbooking." };
+    }
 }
 
 export async function createUploadUrl(fileName: string, contentType: string, size: number): Promise<UploadUrlResult> {
