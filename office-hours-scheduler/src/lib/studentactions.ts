@@ -239,8 +239,6 @@ export async function unbookOfficeHour(bookingId: string) {
    const studentId = session.user.id;
 
   try {
-    
-
     const booking = await prisma.bookings.findFirst({
       where: {
         id: bookingId,
