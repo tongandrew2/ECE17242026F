@@ -45,12 +45,10 @@ export async function enrollInCourse(courseId: string) {
         studentId: studentId
       },
     });
+    return { error: null };
   } catch (error) {
     return { error: "Error enrolling in course" };
   }
-  
-  revalidatePath("/student");
-  return { error: null };
 }
 
 export async function unenrollFromCourse(courseId: string) {
@@ -64,20 +62,42 @@ export async function unenrollFromCourse(courseId: string) {
    const studentId = session.user.id;
 
   try {
-    await prisma.enrollment.delete({
+    //find all bookings related to the unenrolled course
+
+    const bookings = await prisma.bookings.findMany({
       where: {
-        studentId_courseId: {
-          studentId: studentId,
+        studentID: studentId,
+        officeHour: {
           courseId: courseId
+          }
         }
-      },
-    });
-    
+      });
+
+    console.log("Bookings found:", bookings);
+    // Remove each booking and its R2 attachments
+    for (const booking of bookings) {
+      const result = await unbookOfficeHour(booking.id);
+
+      if (result.error) {
+        return {error: "Error unbooking related office hours from course"};
+      }
+    }
+
+    await prisma.enrollment.delete({
+        where: {
+          studentId_courseId: {
+            studentId: studentId,
+            courseId: courseId
+          }
+        },
+      });
+
+  revalidatePath("/");
+
+  return { error: null };
   } catch (error) {
     return { error: "Error unenrolling from course" };
   }
-  revalidatePath("/");
-  return { error: null };
 }
 
 export async function bookOfficeHour(officeHourId: string, attachments: AttachmentInput[]) {
@@ -102,6 +122,7 @@ export async function bookOfficeHour(officeHourId: string, attachments: Attachme
   try {
 
     //preliminary capacity check until SSE is implemented
+    //keep it as safety net when two students book at the same time?
     const bookingCount = await prisma.bookings.count({
       where: { officeHourId },
     });

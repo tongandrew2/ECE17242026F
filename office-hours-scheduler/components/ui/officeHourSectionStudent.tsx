@@ -86,6 +86,12 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
     };
   }, []);
 
+  //Extra useEffect block to handle course enrollment/unenrollment
+  useEffect(() => {
+    setCurrentOfficeHours(availableOfficeHours);
+    setCurrentBookings(upcomingBookings);
+  }, [availableOfficeHours, upcomingBookings]);
+
   //upon making a booking: update the two state arrays accordingly
   function handleBook(booking: UpcomingBookings[number]) {
     setCurrentBookings(previous => [...previous, booking]);

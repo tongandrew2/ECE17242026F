@@ -108,7 +108,7 @@ export default async function StudentPage() {
                   <CardDescription>{course.name}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <UnenrollButton courseId={course.id}/>
+                  <UnenrollButton courseId={course.id} courseCode={course.code}/>
                 </CardContent>
               </Card>
             ))}
