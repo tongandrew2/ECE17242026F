@@ -111,7 +111,7 @@ export default function CreateOfficeHourButton({courses, onCreated} : Props) {
                     required
                   />
                 </div>
-              {error && <p className="text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+              {error && <p className="mt-4 text-center rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               
               <DialogFooter className="mt-4">
                 <Button type="submit">Create Office Hour</Button>
