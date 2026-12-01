@@ -47,7 +47,8 @@ Prisma ORM was used as the primary interface between the Next.js backend and Pos
 Prisma's relational query capabilities also allow related records to be retrieved together, which is a key feature for this project. For example, when retrieving an office hour, the application can also retrieve its associated course name/code, and booking count. This allows the display of all relevant office hour information with the use of one query.
 
 Here is the relation structure:
-![](https://i.ibb.co/39r89L1R/Pasted-Graphic-1.png)
+
+![](https://i.ibb.co/xS48kW4g/ece1724database.png)
 
 ### File Storage: Cloudflare R2
 A Cloudflare R2 bucket is used to store all student booking file attachments. Upon creating a booking, a fileUpload function is called, which generates a URL executing a PutObjectCommand into the bucket. If the functions return successfully, the URL is executed via fetch and the attachment is uploaded into the bucket. The file name and file key are stored in the SQL database in a BookingAttachments table. The support file formats are .pdf, .png, and .jpg to restrict malicious file uploads.
