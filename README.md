@@ -341,4 +341,5 @@ AI also suggested using Dialog and AlertDialog shadcn components for form and co
 The primary takeaway the team had from this project was to carefully consider all possible dependencies and interactions when implementing a feature. Prior to implementing the real-time updates, we initially loaded the pages with a server action, in conjunction with revalidatePath to update pages immediately following user input. However, upon implementing real-time updates, we had to introduce useStates to every relevant data structure in the homepage, and had to adjust the format of the homepages to accommodate these state objects. This also involved examining the dataflow of the app entirely, accommodating for every interaction that office hour states can be affected by. This invalidated our original implementation and introduced a large unexpected amount development time for the project. While we were fortunate enough to not have much work wasted (as revalidatePath is only one line of code), this lack of foresight can easily cost us a lot more work in future settings.
 
 # Video Demo
-<video src="./videodemo/FullVideoDemo.mov" controls title="Video Demo"></video>
+
+https://github.com/user-attachments/assets/b0c2f854-4065-4a5b-9e96-7a6442af77a6
