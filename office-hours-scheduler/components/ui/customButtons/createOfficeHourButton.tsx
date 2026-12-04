@@ -105,7 +105,7 @@ export default function CreateOfficeHourButton({courses, onCreated} : Props) {
                     name="location"
                     type="text"
                     value={location}
-                    onChange={(e) => setCapacity(e.target.value)}
+                    onChange={(e) => setLocation(e.target.value)}
                     required
                   />
 

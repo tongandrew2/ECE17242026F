@@ -164,7 +164,6 @@ export async function createOfficeHour(formData: FormData) {
       throw new Error("Unauthorized creation attempt.");
    }
 
-   const professorId = session.user.id;
    const courseId = formData.get("courseId");
    const start = formData.get("startTime");
    const end = formData.get("endTime");
@@ -208,7 +207,6 @@ export async function createOfficeHour(formData: FormData) {
         end: endDate,
         capacity: Number(capacity),
         location: location,
-        professorId: professorId
       },
       include: {
         course: true,
@@ -227,17 +225,17 @@ export async function createOfficeHour(formData: FormData) {
     });
     broadcast({type: "office-hour-created", officeHourId: result.id});
 
-
+    
     revalidatePath("/professor");    
     return {officeHour: result, error: null};
   } catch (error) {
-    if (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2002"
-  ) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
     return {officeHour: null, error: "You already have an office hour at this time."};
   }
+  else {
+    console.error("Office hour creation failed:", error);
     return {officeHour: null, error: "Error creating office hour" };
+    }
   }
 }
 
