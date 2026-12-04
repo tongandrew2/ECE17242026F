@@ -1,7 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Calendar, Clock, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import BookButton from "@/components/ui/customButtons/bookButton";
 import type { UpcomingBookings } from "@/src/types/studentofficehour";
 import StartAndEndTime from "@/components/ui/startAndEndTime";

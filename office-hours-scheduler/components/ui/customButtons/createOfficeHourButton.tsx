@@ -1,7 +1,7 @@
 "use client";
 import { useTransition } from "react";
 import { useState } from "react";
-import { createCourse, createOfficeHour } from "@/src/lib/professoractions";
+import { createOfficeHour } from "@/src/lib/professoractions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogDescription, DialogTrigger, DialogHeader, DialogContent, DialogTitle, DialogFooter} from "@/components/ui/dialog";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";

@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/src/lib/auth";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription} from "@/components/ui/card";
-import { GraduationCap, BookOpen, CalendarDays, Clock, CodeSquare } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
 import EnrollButton from "@/components/ui/customButtons/enrollButton";
 import UnenrollButton from "@/components/ui/customButtons/unenrollButton";

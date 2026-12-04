@@ -7,8 +7,6 @@ import { BriefcaseBusiness } from "lucide-react";
 import LogoutButton from "@/components/ui/logout";
 import DeleteCourseButton from "@/components/ui/customButtons/deleteCourseButton";
 import CreateCourseButton from "@/components/ui/customButtons/createCourseButton";
-import CreateOfficeHourButton from "@/components/ui/customButtons/createOfficeHourButton";
-import OfficeHourCardProfessor from "@/components/ui/customCards/officeHourCardProfessor";
 import { getCourses, getOfficeHours } from "@/src/lib/professorpage";
 import OfficeHourSectionProfessor from "@/components/ui/officeHourSectionProfessor";
 export const instant = false;

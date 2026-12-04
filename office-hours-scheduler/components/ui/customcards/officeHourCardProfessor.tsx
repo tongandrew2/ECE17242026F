@@ -1,10 +1,10 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter} from "@/components/ui/card";
-import { Calendar, Clock, Users, File, Map} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription} from "@/components/ui/card";
+import { Users, File} from "lucide-react";
 import DeleteOfficeHourButton from "@/components/ui/customButtons/deleteOfficeHourButton"
 import { Prisma } from "@/src/generated/prisma/client";
-import { Dialog, DialogDescription, DialogTrigger, DialogHeader, DialogContent, DialogTitle, DialogFooter} from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogHeader, DialogContent, DialogTitle} from "@/components/ui/dialog";
 import { useState, useEffect} from "react";
 import { getDownloadUrl, getOfficeHour } from "@/src/lib/professoractions";
 import StartAndEndTime from "@/components/ui/startAndEndTime"
