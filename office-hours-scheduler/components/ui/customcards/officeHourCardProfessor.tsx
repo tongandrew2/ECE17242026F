@@ -46,7 +46,6 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
     async function fetchLatestBookings() {
       try {
         setLoading(true);
-        // Call getOfficeHour(id)
         const result = await getOfficeHour(id);
         if(result.error) {
           setError("Error updating office hour");

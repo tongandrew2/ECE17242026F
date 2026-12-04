@@ -55,7 +55,6 @@ export default function DeleteOfficeHourButton({officeHourId, courseCode, startT
 
         <ul className="list-disc pl-5 space-y-1 text-sm">
           <li>All student bookings</li>
-          <li>All waitlist entries</li>
         </ul>
 
         <p className="text-sm font-medium text-destructive">

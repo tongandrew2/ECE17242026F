@@ -17,6 +17,29 @@ import {
 import Header from "@/components/ui/header";
 import { GraduationCap } from "lucide-react";
 
+function formatValidationMessage(message: string): string {
+  const matches = [
+    ...message.matchAll(
+      /\[(?:(?:body|query|params)\.)?([^\]]+)\]\s*([^[\r\n]+?)(?=(?:[,;]\s*\[|$))/g
+    ),
+  ];
+
+  return matches
+    .map(([, field, errorText]) => {
+      const readableField = field
+        .replace(/([A-Z])/g, " $1")
+        .replace(/^./, (str) => str.toUpperCase());
+
+      // Remove any trailing semicolons or commas from the individual error text
+      const cleanError = errorText.replace(/[;,]\s*$/, "").trim();
+
+      return `${readableField}: ${cleanError}`;
+    })
+    .join("\n");
+}
+
+
+
 export default function SignupPage() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [name, setName] = useState("");
@@ -49,20 +72,34 @@ export default function SignupPage() {
         email,
         password,
       });
-      if (error) {
-        setMessage({type: "error", message: error.message ?? "Registration failed"});
+
+
+      if(!name || name == "") {
+        setMessage({type: "error", message: "Please enter a name."});
+      }
+
+      else if (error) {
+        const message = error.message;
+        if(error.code == "VALIDATION_ERROR" && message != undefined) {
+          setMessage({type: "error", message: formatValidationMessage(message)});
+        }
+        else {
+          setMessage({type: "error", message: "Unexpected signup error."})
+        }
       } else {
         setMessage({type: "success", message: "Account created successfully!"});
       }
     }
 
+    //Sign in
     else {
       const { error } = await authClient.signIn.email({
         email,
         password,
       });
+
       if (error) {
-        setMessage({type: "error", message: error.message ?? "Registration failed"});
+        setMessage({type: "error", message: error.message ?? "Unexpected login error."});
       } else {
         setMessage({type: "success", message: "Signed in successfully!"});
       }
@@ -133,7 +170,7 @@ export default function SignupPage() {
 
       {/*error message and regular message*/}
       {message && message.type == "success" && <div className="rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-700">{message.message}</div>}
-      {message && message.type == "error" && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{message.message}</div>}
+      {message && message.type == "error" && <div className="whitespace-pre-line rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{message.message}</div>}
 
 
       <div className="mt-4 text-center text-sm">
