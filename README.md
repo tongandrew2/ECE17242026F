@@ -342,4 +342,6 @@ The primary takeaway the team had from this project was to carefully consider al
 
 # Video Demo
 
+**Note:** Location has been implemented in the office hour data since the creation of this video. All user features and data flows are unchanged otherwise.
+
 https://github.com/user-attachments/assets/b0c2f854-4065-4a5b-9e96-7a6442af77a6
