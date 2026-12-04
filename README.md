@@ -339,3 +339,6 @@ AI also suggested using Dialog and AlertDialog shadcn components for form and co
 
 # Lessons Learned and Concluding Remarks
 The primary takeaway the team had from this project was to carefully consider all possible dependencies and collaterial when implementing a feature. Prior to implementing the real-time updates, we initially loaded the pages with a server action, in conjunction with revalidatePath to update pages immediately following user input. However, upon implementing real-time updates, we had to introduce useStates to every relevant data structure in the homepage, and had to adjust the format of the homepages to accommodate these state objects. This invalidated our original implementation, resulting in wasted work and time. While we were fortunate enough to not have much work wasted (as revalidatePath is only one line of code), this lack of foresight can easily cost us a lot more work in future settings.
+
+# Video Demo
+<video src="./videodemo/FullVideoDemo.mov" controls title="Video Demo"></video>

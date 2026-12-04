@@ -113,8 +113,10 @@ export default function BookButton({officeHourId, courseCode, start, end, remain
 
   function handleClose() {
     setOpen(false);
+    setFiles([]);
     setError(null);
   }
+
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => {
       if(!nextOpen) {
@@ -132,7 +134,7 @@ export default function BookButton({officeHourId, courseCode, start, end, remain
         }>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-md min-w-0">
         <DialogHeader>
           <DialogTitle>Booking Confirmation</DialogTitle>
 
@@ -151,12 +153,12 @@ export default function BookButton({officeHourId, courseCode, start, end, remain
           <Upload /> Upload files
         </Button>
 
-        <div className="rounded-lg space-y-2 border divide-y">
+        <div className="w-full min-w-0 overflow-hidden rounded-lg border divide-y space-y-2">
         {//this doesn't guarantee that file names are unique. could be out of scope to fix
         files.map((file) =>
-          <div key={file.name} className="flex items-center gap-3 p-3">
-            <File/>
-            <span className="truncate text-sm">{file.name}</span>
+          <div key={file.name} className="flex items-center gap-3 p-3 min-w-0">
+            <File className="shrink-0"/>
+            <span className="flex-1 truncate text-sm min-w-0 ">{file.name}</span>
           </div>
         )}
         </div>
