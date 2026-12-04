@@ -163,16 +163,22 @@ export async function createOfficeHour(formData: FormData) {
    if(!session || session.user.role != "PROFESSOR") {
       throw new Error("Unauthorized creation attempt.");
    }
+
    const professorId = session.user.id;
    const courseId = formData.get("courseId");
    const start = formData.get("startTime");
    const end = formData.get("endTime");
+   const location = formData.get("location");
    const capacity = formData.get("capacity");
 
    //type validation for prisma
 
   if (typeof courseId !== "string" || !courseId) {
     return {officeHour: null, error: "Please select a course."}
+  }
+
+  else if (typeof location !== "string" || !location) {
+    return {officeHour: null, error: "Please specify a location."}
   }
   if (typeof start !== "string" || typeof end !== "string" || typeof capacity !== "string") {
     return {officeHour: null, error: "Invalid form data"};
@@ -200,7 +206,9 @@ export async function createOfficeHour(formData: FormData) {
         courseId: courseId,
         start: startDate,
         end: endDate,
-        capacity: Number(capacity)
+        capacity: Number(capacity),
+        location: location,
+        professorId: professorId
       },
       include: {
         course: true,
@@ -220,15 +228,14 @@ export async function createOfficeHour(formData: FormData) {
     broadcast({type: "office-hour-created", officeHourId: result.id});
 
 
-    revalidatePath("/professor");
-    
+    revalidatePath("/professor");    
     return {officeHour: result, error: null};
   } catch (error) {
     if (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002"
   ) {
-    return {officeHour: null, error: "You already have an office hour at this time." };
+    return {officeHour: null, error: "You already have an office hour at this time."};
   }
     return {officeHour: null, error: "Error creating office hour" };
   }

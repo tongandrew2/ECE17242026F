@@ -20,11 +20,12 @@ type Props = {
   courseCode: string,
   start: Date,
   end: Date,
+  location: string,
   remaining: number,
   onBooked: (booking: UpcomingBookings[number]) => void;
 }
 
-export default function BookButton({officeHourId, courseCode, start, end, remaining, onBooked } : Props) {
+export default function BookButton({officeHourId, courseCode, start, end, location, remaining, onBooked } : Props) {
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const fileInputReference = useRef<HTMLInputElement>(null);
@@ -144,7 +145,7 @@ export default function BookButton({officeHourId, courseCode, start, end, remain
 
         </DialogHeader>
 
-        <StartAndEndTime start={start} end={end}/>
+        <StartAndEndTime start={start} end={end} location={location}/>
 
         Upload files below for reference during the office hour:
         <input type="file" multiple ref={fileInputReference} onChange={handleFileChange} className="hidden"/>

@@ -40,6 +40,7 @@ export type OfficeHourMinAggregateOutputType = {
   start: Date | null
   end: Date | null
   capacity: number | null
+  location: string | null
 }
 
 export type OfficeHourMaxAggregateOutputType = {
@@ -48,6 +49,7 @@ export type OfficeHourMaxAggregateOutputType = {
   start: Date | null
   end: Date | null
   capacity: number | null
+  location: string | null
 }
 
 export type OfficeHourCountAggregateOutputType = {
@@ -56,6 +58,7 @@ export type OfficeHourCountAggregateOutputType = {
   start: number
   end: number
   capacity: number
+  location: number
   _all: number
 }
 
@@ -74,6 +77,7 @@ export type OfficeHourMinAggregateInputType = {
   start?: true
   end?: true
   capacity?: true
+  location?: true
 }
 
 export type OfficeHourMaxAggregateInputType = {
@@ -82,6 +86,7 @@ export type OfficeHourMaxAggregateInputType = {
   start?: true
   end?: true
   capacity?: true
+  location?: true
 }
 
 export type OfficeHourCountAggregateInputType = {
@@ -90,6 +95,7 @@ export type OfficeHourCountAggregateInputType = {
   start?: true
   end?: true
   capacity?: true
+  location?: true
   _all?: true
 }
 
@@ -185,6 +191,7 @@ export type OfficeHourGroupByOutputType = {
   start: Date
   end: Date
   capacity: number
+  location: string
   _count: OfficeHourCountAggregateOutputType | null
   _avg: OfficeHourAvgAggregateOutputType | null
   _sum: OfficeHourSumAggregateOutputType | null
@@ -216,6 +223,7 @@ export type OfficeHourWhereInput = {
   start?: Prisma.DateTimeFilter<"OfficeHour"> | Date | string
   end?: Prisma.DateTimeFilter<"OfficeHour"> | Date | string
   capacity?: Prisma.IntFilter<"OfficeHour"> | number
+  location?: Prisma.StringFilter<"OfficeHour"> | string
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   bookings?: Prisma.BookingsListRelationFilter
   waitlist?: Prisma.WaitlistListRelationFilter
@@ -227,6 +235,7 @@ export type OfficeHourOrderByWithRelationInput = {
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  location?: Prisma.SortOrder
   course?: Prisma.CourseOrderByWithRelationInput
   bookings?: Prisma.BookingsOrderByRelationAggregateInput
   waitlist?: Prisma.WaitlistOrderByRelationAggregateInput
@@ -241,6 +250,7 @@ export type OfficeHourWhereUniqueInput = Prisma.AtLeast<{
   start?: Prisma.DateTimeFilter<"OfficeHour"> | Date | string
   end?: Prisma.DateTimeFilter<"OfficeHour"> | Date | string
   capacity?: Prisma.IntFilter<"OfficeHour"> | number
+  location?: Prisma.StringFilter<"OfficeHour"> | string
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   bookings?: Prisma.BookingsListRelationFilter
   waitlist?: Prisma.WaitlistListRelationFilter
@@ -252,6 +262,7 @@ export type OfficeHourOrderByWithAggregationInput = {
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  location?: Prisma.SortOrder
   _count?: Prisma.OfficeHourCountOrderByAggregateInput
   _avg?: Prisma.OfficeHourAvgOrderByAggregateInput
   _max?: Prisma.OfficeHourMaxOrderByAggregateInput
@@ -268,6 +279,7 @@ export type OfficeHourScalarWhereWithAggregatesInput = {
   start?: Prisma.DateTimeWithAggregatesFilter<"OfficeHour"> | Date | string
   end?: Prisma.DateTimeWithAggregatesFilter<"OfficeHour"> | Date | string
   capacity?: Prisma.IntWithAggregatesFilter<"OfficeHour"> | number
+  location?: Prisma.StringWithAggregatesFilter<"OfficeHour"> | string
 }
 
 export type OfficeHourCreateInput = {
@@ -275,6 +287,7 @@ export type OfficeHourCreateInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   course: Prisma.CourseCreateNestedOneWithoutOfficeHoursInput
   bookings?: Prisma.BookingsCreateNestedManyWithoutOfficeHourInput
   waitlist?: Prisma.WaitlistCreateNestedManyWithoutOfficeHourInput
@@ -286,6 +299,7 @@ export type OfficeHourUncheckedCreateInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   bookings?: Prisma.BookingsUncheckedCreateNestedManyWithoutOfficeHourInput
   waitlist?: Prisma.WaitlistUncheckedCreateNestedManyWithoutOfficeHourInput
 }
@@ -295,6 +309,7 @@ export type OfficeHourUpdateInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   course?: Prisma.CourseUpdateOneRequiredWithoutOfficeHoursNestedInput
   bookings?: Prisma.BookingsUpdateManyWithoutOfficeHourNestedInput
   waitlist?: Prisma.WaitlistUpdateManyWithoutOfficeHourNestedInput
@@ -306,6 +321,7 @@ export type OfficeHourUncheckedUpdateInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   bookings?: Prisma.BookingsUncheckedUpdateManyWithoutOfficeHourNestedInput
   waitlist?: Prisma.WaitlistUncheckedUpdateManyWithoutOfficeHourNestedInput
 }
@@ -316,6 +332,7 @@ export type OfficeHourCreateManyInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
 }
 
 export type OfficeHourUpdateManyMutationInput = {
@@ -323,6 +340,7 @@ export type OfficeHourUpdateManyMutationInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type OfficeHourUncheckedUpdateManyInput = {
@@ -331,6 +349,7 @@ export type OfficeHourUncheckedUpdateManyInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type OfficeHourListRelationFilter = {
@@ -349,6 +368,7 @@ export type OfficeHourCountOrderByAggregateInput = {
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  location?: Prisma.SortOrder
 }
 
 export type OfficeHourAvgOrderByAggregateInput = {
@@ -361,6 +381,7 @@ export type OfficeHourMaxOrderByAggregateInput = {
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  location?: Prisma.SortOrder
 }
 
 export type OfficeHourMinOrderByAggregateInput = {
@@ -369,6 +390,7 @@ export type OfficeHourMinOrderByAggregateInput = {
   start?: Prisma.SortOrder
   end?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
+  location?: Prisma.SortOrder
 }
 
 export type OfficeHourSumOrderByAggregateInput = {
@@ -463,6 +485,7 @@ export type OfficeHourCreateWithoutCourseInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   bookings?: Prisma.BookingsCreateNestedManyWithoutOfficeHourInput
   waitlist?: Prisma.WaitlistCreateNestedManyWithoutOfficeHourInput
 }
@@ -472,6 +495,7 @@ export type OfficeHourUncheckedCreateWithoutCourseInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   bookings?: Prisma.BookingsUncheckedCreateNestedManyWithoutOfficeHourInput
   waitlist?: Prisma.WaitlistUncheckedCreateNestedManyWithoutOfficeHourInput
 }
@@ -511,6 +535,7 @@ export type OfficeHourScalarWhereInput = {
   start?: Prisma.DateTimeFilter<"OfficeHour"> | Date | string
   end?: Prisma.DateTimeFilter<"OfficeHour"> | Date | string
   capacity?: Prisma.IntFilter<"OfficeHour"> | number
+  location?: Prisma.StringFilter<"OfficeHour"> | string
 }
 
 export type OfficeHourCreateWithoutBookingsInput = {
@@ -518,6 +543,7 @@ export type OfficeHourCreateWithoutBookingsInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   course: Prisma.CourseCreateNestedOneWithoutOfficeHoursInput
   waitlist?: Prisma.WaitlistCreateNestedManyWithoutOfficeHourInput
 }
@@ -528,6 +554,7 @@ export type OfficeHourUncheckedCreateWithoutBookingsInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   waitlist?: Prisma.WaitlistUncheckedCreateNestedManyWithoutOfficeHourInput
 }
 
@@ -552,6 +579,7 @@ export type OfficeHourUpdateWithoutBookingsInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   course?: Prisma.CourseUpdateOneRequiredWithoutOfficeHoursNestedInput
   waitlist?: Prisma.WaitlistUpdateManyWithoutOfficeHourNestedInput
 }
@@ -562,6 +590,7 @@ export type OfficeHourUncheckedUpdateWithoutBookingsInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   waitlist?: Prisma.WaitlistUncheckedUpdateManyWithoutOfficeHourNestedInput
 }
 
@@ -570,6 +599,7 @@ export type OfficeHourCreateWithoutWaitlistInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   course: Prisma.CourseCreateNestedOneWithoutOfficeHoursInput
   bookings?: Prisma.BookingsCreateNestedManyWithoutOfficeHourInput
 }
@@ -580,6 +610,7 @@ export type OfficeHourUncheckedCreateWithoutWaitlistInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
   bookings?: Prisma.BookingsUncheckedCreateNestedManyWithoutOfficeHourInput
 }
 
@@ -604,6 +635,7 @@ export type OfficeHourUpdateWithoutWaitlistInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   course?: Prisma.CourseUpdateOneRequiredWithoutOfficeHoursNestedInput
   bookings?: Prisma.BookingsUpdateManyWithoutOfficeHourNestedInput
 }
@@ -614,6 +646,7 @@ export type OfficeHourUncheckedUpdateWithoutWaitlistInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   bookings?: Prisma.BookingsUncheckedUpdateManyWithoutOfficeHourNestedInput
 }
 
@@ -622,6 +655,7 @@ export type OfficeHourCreateManyCourseInput = {
   start: Date | string
   end: Date | string
   capacity: number
+  location: string
 }
 
 export type OfficeHourUpdateWithoutCourseInput = {
@@ -629,6 +663,7 @@ export type OfficeHourUpdateWithoutCourseInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   bookings?: Prisma.BookingsUpdateManyWithoutOfficeHourNestedInput
   waitlist?: Prisma.WaitlistUpdateManyWithoutOfficeHourNestedInput
 }
@@ -638,6 +673,7 @@ export type OfficeHourUncheckedUpdateWithoutCourseInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
   bookings?: Prisma.BookingsUncheckedUpdateManyWithoutOfficeHourNestedInput
   waitlist?: Prisma.WaitlistUncheckedUpdateManyWithoutOfficeHourNestedInput
 }
@@ -647,6 +683,7 @@ export type OfficeHourUncheckedUpdateManyWithoutCourseInput = {
   start?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   end?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  location?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -695,6 +732,7 @@ export type OfficeHourSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   start?: boolean
   end?: boolean
   capacity?: boolean
+  location?: boolean
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   bookings?: boolean | Prisma.OfficeHour$bookingsArgs<ExtArgs>
   waitlist?: boolean | Prisma.OfficeHour$waitlistArgs<ExtArgs>
@@ -707,6 +745,7 @@ export type OfficeHourSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   start?: boolean
   end?: boolean
   capacity?: boolean
+  location?: boolean
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["officeHour"]>
 
@@ -716,6 +755,7 @@ export type OfficeHourSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   start?: boolean
   end?: boolean
   capacity?: boolean
+  location?: boolean
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["officeHour"]>
 
@@ -725,9 +765,10 @@ export type OfficeHourSelectScalar = {
   start?: boolean
   end?: boolean
   capacity?: boolean
+  location?: boolean
 }
 
-export type OfficeHourOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "start" | "end" | "capacity", ExtArgs["result"]["officeHour"]>
+export type OfficeHourOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "start" | "end" | "capacity" | "location", ExtArgs["result"]["officeHour"]>
 export type OfficeHourInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   bookings?: boolean | Prisma.OfficeHour$bookingsArgs<ExtArgs>
@@ -754,6 +795,7 @@ export type $OfficeHourPayload<ExtArgs extends runtime.Types.Extensions.Internal
     start: Date
     end: Date
     capacity: number
+    location: string
   }, ExtArgs["result"]["officeHour"]>
   composites: {}
 }
@@ -1185,6 +1227,7 @@ export interface OfficeHourFieldRefs {
   readonly start: Prisma.FieldRef<"OfficeHour", 'DateTime'>
   readonly end: Prisma.FieldRef<"OfficeHour", 'DateTime'>
   readonly capacity: Prisma.FieldRef<"OfficeHour", 'Int'>
+  readonly location: Prisma.FieldRef<"OfficeHour", 'String'>
 }
     
 

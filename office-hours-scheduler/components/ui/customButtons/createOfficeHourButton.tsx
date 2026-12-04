@@ -14,7 +14,6 @@ type Props = {
     id: string;
     code: string;
     name: string;
-    professorId: string;
   }[],
   onCreated: (officeHour: OfficeHours[number]) => void;
 };
@@ -26,6 +25,7 @@ export default function CreateOfficeHourButton({courses, onCreated} : Props) {
   const [error, setError] = useState<string | null>(null);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
+  const [location, setLocation] = useState("");
   const [capacity, setCapacity] = useState("");
 
   function handleCreate(formData: FormData) {
@@ -82,8 +82,6 @@ export default function CreateOfficeHourButton({courses, onCreated} : Props) {
                     </SelectContent>
                   </Select>
 
-
-
                   <Label htmlFor="startTime">Start Time</Label>
                   <Input
                     type="datetime-local"
@@ -101,6 +99,16 @@ export default function CreateOfficeHourButton({courses, onCreated} : Props) {
                     onChange={(e) => setEndTime(e.target.value)}
                     required
                   />
+                   <Label htmlFor="Location">Location</Label>
+                  <Input
+                    id="location"
+                    name="location"
+                    type="text"
+                    value={location}
+                    onChange={(e) => setCapacity(e.target.value)}
+                    required
+                  />
+
                   <Label htmlFor="capacity">Capacity</Label>
                   <Input
                     id="capacity"

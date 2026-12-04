@@ -161,7 +161,8 @@ export const OfficeHourScalarFieldEnum = {
   courseId: 'courseId',
   start: 'start',
   end: 'end',
-  capacity: 'capacity'
+  capacity: 'capacity',
+  location: 'location'
 } as const
 
 export type OfficeHourScalarFieldEnum = (typeof OfficeHourScalarFieldEnum)[keyof typeof OfficeHourScalarFieldEnum]

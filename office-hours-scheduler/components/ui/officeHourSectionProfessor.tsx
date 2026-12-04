@@ -86,7 +86,7 @@ export default function OfficeHourSectionProfessor({officeHours, courses}: Props
             </Card>
           ) : (
             currentOfficeHours.map((officeHour) => (
-              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} capacity={officeHour.capacity} booked={officeHour._count.bookings} bookings={officeHour.bookings} onDelete={handleDeleted}/>
+              <OfficeHourCardProfessor key={officeHour.id} id={officeHour.id} courseName={officeHour.course.name} courseCode={officeHour.course.code} start={officeHour.start} end={officeHour.end} location={officeHour.location} capacity={officeHour.capacity} booked={officeHour._count.bookings} bookings={officeHour.bookings} onDelete={handleDeleted}/>
             ))
           )}
         </section>

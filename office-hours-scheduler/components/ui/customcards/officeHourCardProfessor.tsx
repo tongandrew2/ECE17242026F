@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter} from "@/components/ui/card";
-import { Calendar, Clock, Users, File } from "lucide-react";
+import { Calendar, Clock, Users, File, Map} from "lucide-react";
 import DeleteOfficeHourButton from "@/components/ui/customButtons/deleteOfficeHourButton"
 import { Prisma } from "@/src/generated/prisma/client";
 import { Dialog, DialogDescription, DialogTrigger, DialogHeader, DialogContent, DialogTitle, DialogFooter} from "@/components/ui/dialog";
@@ -26,13 +26,14 @@ type Props = {
   courseCode: string;
   start: Date;
   end: Date;
+  location: string;
   capacity: number;
   booked: number;
   bookings: OfficeHourWithBookings["bookings"];
   onDelete: (officeHourId : string) => void;
 };
 
-export default function OfficeHourCardProfessor({id, courseName, courseCode, start, end, capacity, booked, bookings, onDelete}: Props) {
+export default function OfficeHourCardProfessor({id, courseName, courseCode, start, end, location, capacity, booked, bookings, onDelete}: Props) {
   const remaining = capacity - booked;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +100,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
       <CardContent>
         <div className="grid grid-cols-2 gap-4">
 
-          <StartAndEndTime start={start} end={end}/>
+          <StartAndEndTime start={start} end={end} location={location}/>
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -138,7 +139,7 @@ export default function OfficeHourCardProfessor({id, courseName, courseCode, sta
         <DialogTitle>
           Office Hour for {courseCode} : {courseName}
         </DialogTitle>
-        <StartAndEndTime start={start} end={end}/>
+        <StartAndEndTime start={start} end={end} location={location}/>
         <DialogDescription>
           View all student bookings and attachments here.
         </DialogDescription>

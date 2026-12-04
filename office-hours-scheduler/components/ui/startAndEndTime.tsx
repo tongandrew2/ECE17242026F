@@ -1,6 +1,6 @@
-import { Calendar, Clock } from "lucide-react";
+import { Calendar, Clock, Map } from "lucide-react";
 
-export default function StartAndEndTime({ start, end }: { start: Date; end: Date }) {
+export default function StartAndEndTime({ start, end, location }: { start: Date; end: Date, location: String }) {
 
   return (
           <div className="space-y-2">
@@ -25,6 +25,10 @@ export default function StartAndEndTime({ start, end }: { start: Date; end: Date
                 })}
               </span>
             </div>
+
+            <div className="flex items-center gap-2 mb-2">
+                <Map className="h-4 w-4 text-muted-foreground"/> {location}
+              </div>
           </div>
   );
 }

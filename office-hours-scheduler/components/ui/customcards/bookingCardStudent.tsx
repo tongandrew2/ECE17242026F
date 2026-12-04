@@ -11,12 +11,13 @@ type Props = {
   courseCode: string;
   start: Date;
   end: Date;
+  location: string;
   capacity: number;
   booked: number;
   onUnbook: (bookingId: string, booked: number) => void;
 };
 
-export default function BookingCardStudent({bookingId, courseName, courseCode, start, end, capacity, booked, onUnbook}: Props) {
+export default function BookingCardStudent({bookingId, courseName, courseCode, start, end, location, capacity, booked, onUnbook}: Props) {
   const remaining = capacity - booked;
 
   return (
@@ -33,7 +34,7 @@ export default function BookingCardStudent({bookingId, courseName, courseCode, s
       <CardContent>
         <div className="grid grid-cols-2 gap-4">
 
-          <StartAndEndTime start={start} end={end}/>
+          <StartAndEndTime start={start} end={end} location={location}/>
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -59,7 +60,7 @@ export default function BookingCardStudent({bookingId, courseName, courseCode, s
 
         </div>
 
-        <div className="ml-auto flex flex-row items-end gap-3">
+        <div className="ml-auto flex flex-row items-end gap-3 mt-1">
         <UnbookButton bookingId={bookingId} onUnbook={onUnbook}/>
         </div>
       </CardContent>

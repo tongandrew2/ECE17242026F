@@ -133,7 +133,7 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
             </Card>
           ) : (
             currentBookings.map((booking) => (
-                <BookingCardStudent key={booking.id} bookingId={booking.id} courseName={booking.officeHour.course.name} courseCode={booking.officeHour.course.code} start={booking.officeHour.start} end={booking.officeHour.end} capacity={booking.officeHour.capacity} booked={booking.officeHour._count.bookings} onUnbook={handleUnbook}/>
+                <BookingCardStudent key={booking.id} bookingId={booking.id} courseName={booking.officeHour.course.name} courseCode={booking.officeHour.course.code} start={booking.officeHour.start} end={booking.officeHour.end} location={booking.officeHour.location} capacity={booking.officeHour.capacity} booked={booking.officeHour._count.bookings} onUnbook={handleUnbook}/>
             ))
           )}
         </section>
@@ -160,6 +160,7 @@ export default function OfficeHourSectionStudent({upcomingBookings, availableOff
             courseCode={officeHour.course.code}
             start={officeHour.start}
             end={officeHour.end}
+            location={officeHour.location}
             capacity={officeHour.capacity}
             booked={officeHour._count.bookings}
             onBooked={handleBook}
